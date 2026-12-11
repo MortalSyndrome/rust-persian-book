@@ -2,7 +2,6 @@
 title = "کتاب جامع آموزش زبان برنامه‌نویسی Rust"
 authors = ["MortalSyndrome"]
 language = "fa"
-multilingual = false
 src = "src"
 
 [build]
