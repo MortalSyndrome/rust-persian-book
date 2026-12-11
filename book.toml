@@ -14,7 +14,7 @@ preferred-dark-theme = "navy"
 git-repository-url = "https://github.com/MortalSyndrome/rust-persian-book"
 edit-url-template = "https://github.com/MortalSyndrome/rust-persian-book/edit/main/{path}"
 site-url = "/rust-persian-book/"
-additional-css = ["theme/persian.css"]
+additional-css = ["src/theme/persian.css"]
 
 [output.html.search]
 enable = true
