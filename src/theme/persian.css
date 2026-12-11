@@ -1,0 +1,138 @@
+/* Persian Rust Book - RTL Theme */
+
+html,
+body {
+    direction: rtl;
+}
+
+body {
+    text-align: right;
+    font-family: "Vazirmatn", "Noto Sans Arabic", "Tahoma", sans-serif;
+}
+
+.content {
+    direction: rtl;
+    text-align: right;
+}
+
+.content main {
+    direction: rtl;
+    text-align: right;
+    line-height: 2;
+}
+
+.content h1,
+.content h2,
+.content h3,
+.content h4 {
+    direction: rtl;
+    text-align: right;
+    line-height: 1.8;
+}
+
+.content ul,
+.content ol {
+    padding-right: 2rem;
+    padding-left: 0;
+}
+
+.content blockquote {
+    border-left: none;
+    border-right: 4px solid var(--quote-border);
+    padding-left: 0;
+    padding-right: 1rem;
+}
+
+.content table {
+    direction: rtl;
+    text-align: right;
+}
+
+.content th,
+.content td {
+    text-align: right;
+}
+
+.content pre,
+.content code,
+code,
+pre {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+}
+
+.content pre {
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.content a {
+    overflow-wrap: anywhere;
+}
+
+.menu {
+    direction: rtl;
+    text-align: right;
+}
+
+.sidebar {
+    direction: rtl;
+    text-align: right;
+}
+
+.sidebar ol,
+.sidebar ul {
+    padding-right: 1rem;
+    padding-left: 0;
+}
+
+.chapter li {
+    padding-right: 0.25rem;
+}
+
+.nav-chapters {
+    direction: rtl;
+}
+
+.nav-chapters.previous {
+    text-align: right;
+}
+
+.nav-chapters.next {
+    text-align: left;
+}
+
+#searchbar {
+    direction: rtl;
+    text-align: right;
+}
+
+.search-results {
+    direction: rtl;
+    text-align: right;
+}
+
+.hljs {
+    direction: ltr;
+    text-align: left;
+}
+
+/* Keep mixed Persian and English content readable. */
+.content p,
+.content li {
+    unicode-bidi: plaintext;
+}
+
+/* Responsive tables */
+.content table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .content main {
+        font-size: 0.95rem;
+    }
+}

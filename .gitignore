@@ -1,0 +1,8 @@
+/book/
+target/
+Cargo.lock
+*.swp
+*.bak
+.DS_Store
+.idea/
+.vscode/

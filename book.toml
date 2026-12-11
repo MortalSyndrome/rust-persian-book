@@ -1,0 +1,23 @@
+[book]
+title = "کتاب جامع آموزش زبان برنامه‌نویسی Rust"
+authors = ["MortalSyndrome"]
+language = "fa"
+multilingual = false
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/MortalSyndrome/rust-persian-book"
+edit-url-template = "https://github.com/MortalSyndrome/rust-persian-book/edit/main/{path}"
+site-url = "/rust-persian-book/"
+additional-css = ["theme/persian.css"]
+
+[output.html.search]
+enable = true
+limit-results = 20
+use-boolean-and = true
