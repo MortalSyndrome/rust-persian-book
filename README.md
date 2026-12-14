@@ -1,7 +1,7 @@
 <div dir="rtl">
 
 # 📙 کتاب جامع آموزش Rust 
-# 📙 The Rust Programming Language : Persian Edition
+## 📙 The Rust Programming Language : Persian Edition
 
 <p align="center">
   <strong>مرجع جامع و متن‌باز آموزش زبان برنامه‌نویسی Rust به زبان فارسی</strong>
