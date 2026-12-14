@@ -12,27 +12,31 @@
   <img src="https://img.shields.io/badge/docs-mdBook-blue.svg" alt="mdBook">
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
   <img src="https://img.shields.io/badge/status-active-success.svg" alt="Status">
+  
 ---
 
 <div align="center">
-  <br>
-  
-  <h2>
-    ⭐ این Repository روزانه به‌روزرسانی می‌شود ⭐
-  </h2>
 
-  <p>
-    برای حمایت از پروژه و مستندات، و برای دریافت آپدیت‌های بعدی<br>
-    <strong>پر از مطالب بهتر و جدیدتر</strong>، لطفاً به پروژه ستاره بدهید.
-  </p>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=FFD700&height=120&section=header&text=⭐%20از%20پروژه%20حمایت%20کنید%20⭐&fontSize=36&fontColor=1F2937&animation=fadeIn" width="100%" />
 
-  <br>
+### 🚀 این ریپازیتوری **هر روز** آپدیت می‌شود!
 
-  <a href="https://github.com/YOUR-USERNAME/rust-persian-book">
-    <img src="https://img.shields.io/github/stars/YOUR-USERNAME/rust-persian-book?style=for-the-badge&logo=github&color=yellow&label=Star%20This%20Project" alt="Star this project">
-  </a>
+> 🗓️ **آپدیت روزانه:** هر روز مطالب جدید، مثال‌های تازه و نکات کاربردی به این کتاب اضافه می‌شود.
+>
+> 🎯 **آپدیت‌های بعدی پر از مطالب بهتر و جدیدتر خواهند بود!**
 
-  <br><br>
+اگر این پروژه برایت مفید بوده و دوست داری مسیر یادگیری Rust ادامه پیدا کند،
+لطفاً با یک ⭐ **Star** از من حمایت کن — این کار فقط یک ثانیه وقت می‌گیرد
+اما انگیزه‌ی بزرگی برای ادامه‌ی این راه است. 🙏
+
+<br/>
+
+<a href="https://github.com/MortalSyndrome/rust-persian-book/stargazers">
+  <img src="https://img.shields.io/badge/⭐%20Star%20این%20پروژه%20را%20بزنید-روی%20اینجا%20کلیک%20کنید-FFD700?style=for-the-badge&labelColor=1F2937&logo=github&logoColor=white" height="48" alt="Star this project" />
+</a>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=FFD700&height=100&section=footer" width="100%" />
+
 </div>
 
 ---
