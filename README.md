@@ -38,6 +38,30 @@
 
 ---
 
+## 🗂 فهرست مطالب
+
+| بخش / فصل | عنوان |
+|---|---|
+| بخش نخست | معرفی زبان برنامه‌نویسی Rust |
+| بخش دوم | راه‌اندازی محیط توسعه و ساخت اولین پروژه |
+| فصل ۱ | Rust چگونه کار می‌کند؟ |
+| فصل ۲ | متغیرها، انواع داده و توضیحات |
+| فصل ۳ | توابع و کنترل جریان برنامه |
+| فصل ۴ | مالکیت، قرض‌گیری و Slice |
+| فصل ۵ | ساختارها (Struct) |
+| فصل ۶ | شمارش‌ها (Enum) و الگوشکنی (Pattern Matching) |
+| فصل ۷ | مجموعه‌ها: Vec، String و HashMap |
+| فصل ۸ | مدیریت خطا |
+| فصل ۹ | جنریک‌ها، ترِیت‌ها و طول عمر |
+| فصل ۱۰ | کلوژرها و تکرارکننده‌ها |
+| فصل ۱۱ | اشاره‌گرهای هوشمند |
+| فصل ۱۲ | برنامه‌نویسی هم‌زمان (Concurrency) |
+| فصل ۱۳ | ماژول‌ها، Crateها و تست‌نویسی |
+| فصل ۱۴ | ماکروها، Unsafe و مقدمه‌ای بر Async |
+| فصل ۱۵ | پروژه نهایی: ابزار خط فرمان |
+
+---
+
 # بخش نخست: معرفی زبان برنامه‌نویسی Rust
 
 ## 🦀 زبان Rust چیست؟
@@ -237,11 +261,11 @@ cargo init
 
 ```text
 My_Rust/
-├── .gitignore          # فایل‌هایی که Git نباید ردیابی کند
-├── Cargo.toml          # شناسنامه پروژه (نام، نسخه، وابستگی‌ها)
-├── Cargo.lock          # نسخه‌های دقیق وابستگی‌ها (خودکار ساخته می‌شود)
+├── .gitignore          # files Git should not track
+├── Cargo.toml          # project manifest (name, version, dependencies)
+├── Cargo.lock          # exact dependency versions (auto-generated)
 └── src/
-    └── main.rs         # کد اصلی برنامه (نقطه شروع)
+    └── main.rs         # main program code (entry point)
 ```
 
 ### توضیح فایل‌های کلیدی
@@ -451,11 +475,3481 @@ Rust فقط یک زبان نیست؛ یک **اکوسیستم کامل** است:
 
 ---
 
+# فصل دوم: متغیرها، انواع داده و توضیحات
+
+از این فصل به بعد وارد کدنویسی واقعی می‌شویم. هر مثال را خودتان در `src/main.rs` بنویسید و با `cargo run` اجرا کنید. فقط خواندن کافی نیست؛ دست شما باید با کد آشنا شود.
+
+## ۲.۱ متغیر چیست؟
+
+متغیر مثل یک **جعبه برچسب‌دار** است. برچسب، نام متغیر است و داخل جعبه، مقدار قرار دارد. هر وقت نام را بنویسید، Rust مقدار داخل جعبه را برمی‌دارد.
+
+```rust
+fn main() {
+    let age = 20;
+    println!("Age is {}", age);
+}
+```
+
+### توضیح کاراکتر به کاراکتر
+
+- `let`: کلیدواژه‌ای که به Rust می‌گوید «یک متغیر جدید می‌سازم».
+- `age`: نام متغیر. قانون نام‌گذاری در Rust `snake_case` است، یعنی حروف کوچک و جداکننده `_`.
+- `=`: علامت انتساب. مقدار سمت راست را داخل متغیر سمت چپ می‌گذارد. این علامت «مساوی بودن ریاضی» نیست، «قرار دادن» است.
+- `20`: مقدار. Rust خودش حدس می‌زند که این عدد از نوع صحیح است (به این کار **استنتاج نوع** یا Type Inference می‌گویند).
+- `;`: پایان دستور.
+- `{}` داخل رشته: یک **جای‌نگهدار (Placeholder)** است. `println!` به‌جای آن، مقدار آرگومان بعدی را می‌گذارد. آرگومان بعدی بعد از ویرگول `,` می‌آید.
+
+می‌توانید متغیر را مستقیم داخل آکولاد هم بنویسید:
+
+```rust
+fn main() {
+    let name = "Amir";
+    println!("Hello {name}");
+}
+```
+
+## ۲.۲ تغییرناپذیری: چرا این کد خطا می‌دهد؟
+
+```rust
+fn main() {
+    let x = 5;
+    x = 6;
+    println!("{x}");
+}
+```
+
+این کد کامپایل نمی‌شود. کامپایلر می‌گوید: «نمی‌توانی به یک متغیر تغییرناپذیر دو بار مقدار بدهی». دلیل طراحی این است که اگر مقداری تغییر نکند، لازم نیست نگران باشید کدام بخش برنامه آن را عوض کرده است.
+
+راه حل: با `mut` (مخفف Mutable، یعنی تغییرپذیر) آن را صریحاً اعلام کنید:
+
+```rust
+fn main() {
+    let mut x = 5;
+    println!("x is {x}");
+    x = 6;
+    println!("x is now {x}");
+}
+```
+
+اینجا `mut` یعنی «من آگاهانه می‌خواهم این مقدار عوض شود».
+
+## ۲.۳ ثابت‌ها (Constants)
+
+```rust
+const MAX_PLAYERS: u32 = 100;
+```
+
+تفاوت‌های `const` با `let`:
+
+| ویژگی | `let` | `const` |
+|---|---|---|
+| تغییرپذیری | پیش‌فرض ندارد، با `mut` ممکن است | **هرگز** قابل تغییر نیست |
+| نوشتن نوع | اختیاری | **اجباری** |
+| مقدار | می‌تواند در زمان اجرا محاسبه شود | باید در زمان کامپایل مشخص باشد |
+| محل تعریف | فقط داخل تابع | هر جایی، حتی بیرون تابع‌ها |
+| قرارداد نام‌گذاری | `snake_case` | `SCREAMING_SNAKE_CASE` |
+
+## ۲.۴ سایه‌اندازی (Shadowing)
+
+می‌توانید با `let` دوباره همان نام را تعریف کنید. متغیر جدید روی متغیر قبلی «سایه» می‌اندازد:
+
+```rust
+fn main() {
+    let x = 5;
+    let x = x + 1;
+    {
+        let x = x * 2;
+        println!("Inner x: {x}");
+    }
+    println!("Outer x: {x}");
+}
+```
+
+خروجی:
+
+```text
+Inner x: 12
+Outer x: 6
+```
+
+**تفاوت Shadowing با `mut`:** در سایه‌اندازی، یک متغیر **کاملاً جدید** ساخته می‌شود و حتی می‌تواند نوع متفاوتی داشته باشد:
+
+```rust
+fn main() {
+    let spaces = "   ";
+    let spaces = spaces.len();
+    println!("{spaces}");
+}
+```
+
+با `mut` این کار ممکن نیست، چون نوع متغیر بعد از ساخته شدن عوض نمی‌شود.
+
+## ۲.۵ انواع داده (Data Types)
+
+Rust یک زبان **با تایپ ایستا (Statically Typed)** است؛ یعنی نوع هر متغیر باید در زمان کامپایل مشخص باشد. معمولاً کامپایلر خودش حدس می‌زند، ولی گاهی باید خودتان بنویسید:
+
+```rust
+let guess: u32 = "42".parse().expect("Not a number");
+```
+
+- `: u32` بعد از نام متغیر، نوع را مشخص می‌کند.
+- `.parse()` رشته را به عدد تبدیل می‌کند. چون Rust نمی‌داند به کدام نوع عددی، `u32` را برایش مشخص کرده‌ایم.
+- `.expect("...")` اگر تبدیل شکست بخورد، برنامه را با آن پیام متوقف می‌کند. (در فصل مدیریت خطا بهتر از آن را یاد می‌گیریم.)
+
+### انواع اسکالر (Scalar): فقط یک مقدار
+
+#### اعداد صحیح (Integer)
+
+| طول | علامت‌دار (می‌تواند منفی باشد) | بدون علامت (فقط ۰ و مثبت) |
+|---|---|---|
+| ۸ بیت | `i8` | `u8` |
+| ۱۶ بیت | `i16` | `u16` |
+| ۳۲ بیت | `i32` | `u32` |
+| ۶۴ بیت | `i64` | `u64` |
+| ۱۲۸ بیت | `i128` | `u128` |
+| بسته به معماری | `isize` | `usize` |
+
+- حرف `i` یعنی Integer (علامت‌دار) و `u` یعنی Unsigned (بدون علامت).
+- نوع پیش‌فرض اعداد صحیح `i32` است.
+- `usize` برای اندیس‌دهی آرایه‌ها استفاده می‌شود.
+- محدوده `i8` از ‎-128‎ تا ‎127‎ است و `u8` از ۰ تا ۲۵۵.
+
+**سرریز عددی (Overflow):** اگر در حالت Debug به `u8` عدد ۲۵۶ بدهید، برنامه **Panic** می‌کند. در حالت Release مقدار «دور می‌زند». برای کنترل صریح، متدهای زیر را داریم:
+
+```rust
+fn main() {
+    let a: u8 = 250;
+    println!("{:?}", a.checked_add(10));
+    println!("{}", a.wrapping_add(10));
+    println!("{}", a.saturating_add(10));
+}
+```
+
+خروجی:
+
+```text
+None
+4
+255
+```
+
+- `checked_add`: اگر سرریز شود `None` برمی‌گرداند.
+- `wrapping_add`: دور می‌زند (۲۵۶ می‌شود ۰).
+- `saturating_add`: در بیشینه می‌ماند.
+
+#### اعداد اعشاری (Float)
+
+```rust
+fn main() {
+    let a = 2.5;
+    let b: f32 = 3.0;
+    println!("{}", a * 2.0);
+    println!("{}", b);
+}
+```
+
+دو نوع `f32` و `f64` داریم و پیش‌فرض `f64` است. حتماً توجه کنید که `2` و `2.0` در Rust دو نوع متفاوت‌اند و نمی‌توانید مستقیم با هم ترکیب‌شان کنید.
+
+#### عملگرهای ریاضی
+
+```rust
+fn main() {
+    let sum = 5 + 10;
+    let difference = 95.5 - 4.3;
+    let product = 4 * 30;
+    let quotient = 56.7 / 32.2;
+    let truncated = -5 / 3;
+    let remainder = 43 % 5;
+    println!("{sum} {difference} {product} {quotient} {truncated} {remainder}");
+}
+```
+
+تقسیم دو عدد صحیح، **قسمت اعشاری را حذف می‌کند**: `-5 / 3` می‌شود `-1`. عملگر `%` باقیمانده تقسیم است.
+
+#### بولی (Boolean)
+
+```rust
+fn main() {
+    let is_online = true;
+    let is_admin: bool = false;
+    println!("{is_online} {is_admin}");
+}
+```
+
+نوع `bool` فقط دو مقدار `true` و `false` دارد و یک بایت اشغال می‌کند.
+
+#### کاراکتر (char)
+
+```rust
+fn main() {
+    let letter = 'A';
+    let heart = '❤';
+    println!("{letter} {heart}");
+}
+```
+
+نوع `char` با **تک‌کوتیشن** `'` نوشته می‌شود (برخلاف رشته که دابل‌کوتیشن دارد). این نوع ۴ بایت است و یونیکد کامل را پشتیبانی می‌کند، یعنی حروف فارسی و ایموجی هم یک `char` معتبرند.
+
+### انواع مرکب (Compound)
+
+#### تاپل (Tuple)
+
+تاپل چند مقدار را با **انواع متفاوت** کنار هم نگه می‌دارد. طول آن ثابت است.
+
+```rust
+fn main() {
+    let player: (String, i32, f64) = (String::from("Ali"), 42, 3.5);
+
+    let (name, level, score) = player;
+    println!("{name} {level} {score}");
+
+    let point = (10, 20);
+    println!("{} {}", point.0, point.1);
+}
+```
+
+- `(String, i32, f64)`: نوع تاپل.
+- `let (name, level, score) = player;`: **Destructuring**، یعنی تاپل را به سه متغیر می‌شکنیم. توجه کنید که بعد از این خط، چون `String` مالکیت‌پذیر است، مالکیتش به `name` منتقل می‌شود (فصل چهارم).
+- `point.0`: دسترسی به عضو اول با نقطه و شماره اندیس (از صفر شروع می‌شود).
+
+تاپل خالی `()` را **Unit** می‌نامند؛ مقداری که یعنی «هیچ». توابعی که چیزی برنمی‌گردانند، به‌طور ضمنی همین را برمی‌گردانند.
+
+#### آرایه (Array)
+
+آرایه چند مقدار **هم‌نوع** با **طول ثابت** است و روی Stack ذخیره می‌شود:
+
+```rust
+fn main() {
+    let numbers = [1, 2, 3, 4, 5];
+    let zeros = [0; 10];
+    let typed: [i32; 3] = [7, 8, 9];
+
+    println!("{}", numbers[0]);
+    println!("{}", zeros.len());
+    println!("{:?}", typed);
+}
+```
+
+- `[0; 10]`: ده تا صفر. قالب `[مقدار; تعداد]`.
+- `[i32; 3]`: نوع آرایه، یعنی سه عدد `i32`.
+- `{:?}`: قالب **Debug**؛ برای چاپ ساختارهای مرکب مثل آرایه و تاپل لازم است.
+
+**ایمنی در دسترسی:** اگر اندیس بیرون از محدوده باشد، Rust برنامه را **Panic** می‌دهد و اجازه خواندن حافظه نامعتبر نمی‌دهد. این همان چیزی است که در C منجر به باگ امنیتی می‌شود.
+
+```rust
+fn main() {
+    let a = [1, 2, 3];
+    let index = 5;
+    println!("{}", a[index]);
+}
+```
+
+## ۲.۶ توضیحات (Comments)
+
+```rust
+fn main() {
+    // This is a single line comment
+    let x = 5; // comment at the end of a line
+
+    /* This is a
+       multi line comment */
+
+    println!("{x}");
+}
+
+/// Documentation comment for the function below.
+/// It supports Markdown and is used by cargo doc.
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+```
+
+- `//` برای توضیح یک خط.
+- `/* ... */` برای توضیح چندخطی.
+- `///` برای **مستندات**؛ ابزار `cargo doc` از آن‌ها صفحه HTML می‌سازد.
+
+## ۲.۷ قالب‌بندی خروجی
+
+```rust
+fn main() {
+    let pi = 3.14159265;
+    let name = "Rust";
+    println!("{:.2}", pi);
+    println!("{:>10}", name);
+    println!("{:<10}|", name);
+    println!("{:^10}|", name);
+    println!("{:05}", 42);
+    println!("{:b}", 10);
+    println!("{:x}", 255);
+    println!("{:#?}", (1, "two"));
+}
+```
+
+| قالب | کار |
+|---|---|
+| `{:.2}` | دو رقم اعشار |
+| `{:>10}` | راست‌چین با عرض ۱۰ |
+| `{:<10}` | چپ‌چین |
+| `{:^10}` | وسط‌چین |
+| `{:05}` | پرکردن با صفر تا عرض ۵ |
+| `{:b}` / `{:x}` | مبنای دو / شانزده |
+| `{:?}` / `{:#?}` | Debug / Debug زیبا |
+
+## ✅ تمرین‌های فصل دوم
+
+1. متغیری برای سن بسازید و با `let` شادو کنید تا به رشته تبدیل شود.
+2. تاپلی بسازید که نام، سن و قد را نگه می‌دارد و با Destructuring آن را چاپ کنید.
+3. دمای سلسیوس را به فارنهایت تبدیل کنید (`F = C * 9/5 + 32`).
+4. آرایه‌ای از ۵ عدد بسازید و مجموع آن را با نوشتن دستی `+` حساب کنید.
+
+---
+
+# فصل سوم: توابع و کنترل جریان برنامه
+
+## ۳.۱ توابع (Functions)
+
+تابع یک **بلوک کد نام‌دار** است که می‌توانیم بارها صدایش بزنیم.
+
+```rust
+fn main() {
+    greet("Amir");
+    let result = add(3, 4);
+    println!("Result: {result}");
+}
+
+fn greet(name: &str) {
+    println!("Hello, {name}!");
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+```
+
+### توضیح جزء به جزء
+
+- `fn greet(name: &str)`: تابعی با نام `greet` که یک پارامتر به نام `name` از نوع `&str` (رشته قرضی) می‌گیرد. **در Rust نوع پارامترها همیشه باید نوشته شود.**
+- `-> i32`: فلش بعد از پرانتزها نوع **مقدار بازگشتی** را می‌گوید.
+- `a + b` **بدون سمی‌کالن**: این یک **عبارت (Expression)** است و مقدار آن، خروجی تابع می‌شود.
+
+### دستور (Statement) در برابر عبارت (Expression)
+
+این تفاوت در Rust بسیار مهم است:
+
+- **دستور**: کاری انجام می‌دهد و مقداری برنمی‌گرداند (مثل `let x = 5;`).
+- **عبارت**: مقداری تولید می‌کند (مثل `5 + 6` یا یک بلوک `{ ... }`).
+
+```rust
+fn main() {
+    let y = {
+        let x = 3;
+        x + 1
+    };
+    println!("{y}");
+}
+```
+
+بلوک داخلی یک عبارت است. آخرین خط آن بدون سمی‌کالن، مقدار بلوک را می‌سازد (`4`). اگر آخر آن سمی‌کالن بگذارید، به یک دستور تبدیل می‌شود و مقدار نمی‌دهد، یعنی `()` می‌شود.
+
+### بازگشت زودهنگام با `return`
+
+```rust
+fn divide(a: i32, b: i32) -> i32 {
+    if b == 0 {
+        return 0;
+    }
+    a / b
+}
+```
+
+`return` اجرای تابع را فوراً تمام می‌کند. معمولاً برای آخرین مقدار از `return` استفاده نمی‌شود و فقط برای خروج زودهنگام به کار می‌رود.
+
+## ۳.۲ شرط‌ها: `if`
+
+```rust
+fn main() {
+    let number = 7;
+
+    if number < 5 {
+        println!("small");
+    } else if number < 10 {
+        println!("medium");
+    } else {
+        println!("large");
+    }
+}
+```
+
+- شرط **حتماً باید `bool`** باشد. در Rust مثل JavaScript یا Python نمی‌توانید عدد ۱ را به‌عنوان `true` بدهید. `if number {` خطا می‌دهد.
+- پرانتز دور شرط لازم نیست.
+- آکولاد همیشه اجباری است.
+
+### `if` به‌عنوان عبارت
+
+چون `if` یک عبارت است، مقدار می‌دهد:
+
+```rust
+fn main() {
+    let is_vip = true;
+    let discount = if is_vip { 30 } else { 0 };
+    println!("Discount: {discount}%");
+}
+```
+
+قانون: هر دو شاخه باید **نوع یکسان** برگردانند.
+
+### عملگرهای مقایسه و منطقی
+
+| عملگر | معنی |
+|---|---|
+| `==` `!=` | مساوی / نامساوی |
+| `<` `>` `<=` `>=` | مقایسه |
+| `&&` | و (AND) |
+| `\|\|` | یا (OR) |
+| `!` | نقیض (NOT) |
+
+عملگرهای `&&` و `||` **اتصال کوتاه (Short-circuit)** دارند: اگر سمت چپ برای تعیین نتیجه کافی باشد، سمت راست اصلاً اجرا نمی‌شود.
+
+## ۳.۳ حلقه‌ها
+
+### `loop`: حلقه بی‌پایان
+
+```rust
+fn main() {
+    let mut counter = 0;
+    let result = loop {
+        counter += 1;
+        if counter == 10 {
+            break counter * 2;
+        }
+    };
+    println!("{result}");
+}
+```
+
+- `loop` تا زمانی که `break` نخورد ادامه می‌دهد.
+- `break counter * 2;` علاوه بر خروج، **مقدار برمی‌گرداند** که به `result` می‌رسد.
+- `counter += 1` یعنی `counter = counter + 1`.
+
+### `while`
+
+```rust
+fn main() {
+    let mut n = 3;
+    while n > 0 {
+        println!("{n}!");
+        n -= 1;
+    }
+    println!("Liftoff!");
+}
+```
+
+### `for`: امن‌ترین و رایج‌ترین
+
+```rust
+fn main() {
+    let items = [10, 20, 30];
+
+    for item in items {
+        println!("{item}");
+    }
+
+    for i in 0..5 {
+        println!("i = {i}");
+    }
+
+    for i in (1..=3).rev() {
+        println!("{i}");
+    }
+}
+```
+
+- `0..5` بازه **بدون** پایان (۰ تا ۴).
+- `1..=3` بازه **با** پایان (۱ تا ۳).
+- `.rev()` ترتیب را وارونه می‌کند.
+
+حلقه `for` به خاطر اینکه خارج از محدوده نمی‌رود، از `while` با اندیس ایمن‌تر و سریع‌تر است.
+
+### برچسب حلقه (Loop Label)
+
+برای شکستن حلقه بیرونی از داخل حلقه تو در تو:
+
+```rust
+fn main() {
+    'outer: for x in 0..5 {
+        for y in 0..5 {
+            if x * y == 6 {
+                println!("Found {x} {y}");
+                break 'outer;
+            }
+        }
+    }
+}
+```
+
+برچسب با `'` شروع می‌شود و `continue` هم می‌تواند از آن استفاده کند.
+
+## ۳.۴ مقدمه‌ای بر `match`
+
+`match` را در فصل ششم عمیق می‌بینیم، ولی همین‌جا یک نمونه ببینید:
+
+```rust
+fn main() {
+    let code = 404;
+    let message = match code {
+        200 => "OK",
+        404 => "Not Found",
+        500 => "Server Error",
+        _ => "Unknown",
+    };
+    println!("{message}");
+}
+```
+
+- هر خط `الگو => نتیجه,` است.
+- `_` یعنی «هر چیز دیگر»، و Rust **اجبار می‌کند همه حالت‌ها پوشش داده شوند**.
+
+## ✅ تمرین‌های فصل سوم
+
+1. تابعی بنویسید که یک عدد بگیرد و بگوید زوج است یا فرد.
+2. با حلقه، فاکتوریل عدد ۵ را حساب کنید.
+3. برنامه FizzBuzz را برای ۱ تا ۳۰ بنویسید.
+4. تابعی بنویسید که n‌امین جمله فیبوناچی را برگرداند.
+
+### پاسخ نمونه تمرین ۳
+
+```rust
+fn main() {
+    for i in 1..=30 {
+        if i % 15 == 0 {
+            println!("FizzBuzz");
+        } else if i % 3 == 0 {
+            println!("Fizz");
+        } else if i % 5 == 0 {
+            println!("Buzz");
+        } else {
+            println!("{i}");
+        }
+    }
+}
+```
+
+---
+
+# فصل چهارم: مالکیت، قرض‌گیری و Slice
+
+این فصل **مهم‌ترین فصل کتاب** است. اگر اینجا را خوب بفهمید، بقیه Rust ساده می‌شود.
+
+## ۴.۱ Stack و Heap
+
+برای فهمیدن مالکیت باید بدانید حافظه چطور سازمان‌دهی می‌شود.
+
+- **Stack (پشته)**: مثل یک دسته بشقاب است. آخرین چیزی که اضافه می‌شود، اولین چیزی است که برداشته می‌شود. بسیار سریع است، ولی **اندازه همه داده‌ها باید در زمان کامپایل معلوم باشد**.
+- **Heap (هیپ)**: مثل یک انبار بزرگ است. برای ذخیره داده‌ای که اندازه‌اش معلوم نیست یا تغییر می‌کند. سیستم‌عامل یک جای خالی پیدا می‌کند، و آدرس آن را برمی‌گرداند (این آدرس یک **اشاره‌گر** است و روی Stack ذخیره می‌شود). کندتر است.
+
+`i32` و `bool` و `char` روی Stack می‌مانند. `String` و `Vec` داده‌شان روی Heap است و فقط اشاره‌گرشان (با طول و ظرفیت) روی Stack.
+
+## ۴.۲ سه قانون مالکیت
+
+1. هر مقدار در Rust یک **مالک (Owner)** دارد.
+2. در هر لحظه فقط **یک** مالک وجود دارد.
+3. وقتی مالک از **Scope** خارج شود، مقدار **Drop** (آزاد) می‌شود.
+
+```rust
+fn main() {
+    {
+        let s = String::from("hello");
+        println!("{s}");
+    }
+}
+```
+
+وقتی به `}` می‌رسیم، Rust خودش تابع ویژه‌ای به نام `drop` را صدا می‌زند و حافظه Heap آزاد می‌شود. ما هیچ `free` ننوشتیم.
+
+### توضیح `String::from("hello")`
+
+- `String`: نوع رشته‌ای که می‌تواند **رشد کند** و روی Heap زندگی می‌کند.
+- `::`: عملگر مسیر؛ یعنی «از داخل نوع `String`، تابع `from` را بردار».
+- `"hello"`: یک **رشته لفظی (Literal)** است که نوعش `&str` است و داخل خود فایل اجرایی ذخیره می‌شود.
+- `String::from` یک کپی از آن می‌سازد روی Heap.
+
+## ۴.۳ انتقال (Move)
+
+```rust
+fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;
+    println!("{s1}");
+}
+```
+
+این کد خطا می‌دهد: `borrow of moved value: s1`.
+
+**چرا؟** `s1` یک ساختار سه‌قسمتی روی Stack است: اشاره‌گر به Heap، طول و ظرفیت. با `let s2 = s1;` فقط همین سه چیز **کپی** می‌شود، نه خود داده Heap. حالا دو متغیر به یک جای حافظه اشاره می‌کنند. وقتی هر دو از Scope خارج شوند، هر دو سعی می‌کنند آن حافظه را آزاد کنند که این **Double Free** است و باگ امنیتی بزرگی در C محسوب می‌شود.
+
+راه حل Rust: بعد از `let s2 = s1;` متغیر `s1` **نامعتبر** اعلام می‌شود. به این می‌گویند **Move**. مالکیت از `s1` به `s2` منتقل شده است.
+
+## ۴.۴ کلون (Clone)
+
+اگر واقعاً کپی عمیق (Deep Copy) از داده Heap می‌خواهید:
+
+```rust
+fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1.clone();
+    println!("{s1} {s2}");
+}
+```
+
+`.clone()` داده Heap را هم کپی می‌کند. این عملیات **هزینه‌بر** است و Rust عمداً آن را صریح نگه داشته تا بدانید کجا هزینه می‌دهید.
+
+## ۴.۵ تایپ‌های Copy
+
+برای داده‌های روی Stack مثل `i32` اصلاً Move اتفاق نمی‌افتد، چون کپی ارزان است:
+
+```rust
+fn main() {
+    let x = 5;
+    let y = x;
+    println!("{x} {y}");
+}
+```
+
+نوع‌هایی که ویژگی (Trait) به نام `Copy` دارند: همه اعداد، `bool`، `char`، و تاپل‌ها/آرایه‌هایی که فقط از انواع `Copy` تشکیل شده‌اند.
+
+## ۴.۶ مالکیت و توابع
+
+دادن یک مقدار به تابع هم مثل انتساب است؛ Move یا Copy می‌کند:
+
+```rust
+fn main() {
+    let s = String::from("hello");
+    takes_ownership(s);
+
+    let x = 5;
+    makes_copy(x);
+    println!("{x}");
+}
+
+fn takes_ownership(text: String) {
+    println!("{text}");
+}
+
+fn makes_copy(number: i32) {
+    println!("{number}");
+}
+```
+
+بعد از `takes_ownership(s)` دیگر نمی‌توانیم از `s` استفاده کنیم. مالکیت به تابع رفت و در پایان تابع Drop شد.
+
+برگرداندن مالکیت هم ممکن است ولی خسته‌کننده است:
+
+```rust
+fn main() {
+    let s1 = String::from("hello");
+    let (s2, len) = calculate_length(s1);
+    println!("{s2} has length {len}");
+}
+
+fn calculate_length(s: String) -> (String, usize) {
+    let length = s.len();
+    (s, length)
+}
+```
+
+راه بهتر: **قرض‌گیری**.
+
+## ۴.۷ ارجاع و قرض‌گیری (References and Borrowing)
+
+ارجاع مثل یک **اشاره‌گر امن** است که به مقدار نگاه می‌کند ولی مالک آن نیست. با `&` ساخته می‌شود.
+
+```rust
+fn main() {
+    let s1 = String::from("hello");
+    let len = calculate_length(&s1);
+    println!("{s1} has length {len}");
+}
+
+fn calculate_length(s: &String) -> usize {
+    s.len()
+}
+```
+
+- `&s1`: یک ارجاع به `s1` می‌سازد. «من فقط قرض می‌گیرم».
+- `s: &String`: پارامتر از نوع ارجاع به `String` است.
+- چون `s` مالک نیست، در پایان تابع چیزی Drop نمی‌شود.
+
+به عمل ساختن ارجاع **قرض‌گیری** می‌گویند: مثل اینکه کتابی را قرض بگیرید، بخوانید و پس بدهید.
+
+### ارجاع تغییرپذیر
+
+به‌طور پیش‌فرض نمی‌توانید مقدار قرض‌گرفته‌شده را تغییر دهید. برای تغییر باید `&mut` بگیرید:
+
+```rust
+fn main() {
+    let mut s = String::from("hello");
+    change(&mut s);
+    println!("{s}");
+}
+
+fn change(text: &mut String) {
+    text.push_str(", world");
+}
+```
+
+سه شرط لازم است: متغیر اصلی `mut` باشد، ارجاع `&mut` ساخته شود، و پارامتر تابع هم `&mut` باشد.
+
+### قوانین بزرگ قرض‌گیری
+
+> **در هر لحظه یا «هر تعداد ارجاع تغییرناپذیر» داری، یا «دقیقاً یک ارجاع تغییرپذیر». هرگز هر دو با هم.**
+
+```rust
+fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &s;
+    let r2 = &s;
+    println!("{r1} {r2}");
+
+    let r3 = &mut s;
+    r3.push_str("!");
+    println!("{r3}");
+}
+```
+
+این کد درست است چون `r1` و `r2` آخرین بار قبل از ساخته شدن `r3` استفاده شده‌اند. به این ویژگی **NLL (Non-Lexical Lifetimes)** می‌گویند؛ طول عمر ارجاع تا آخرین استفاده است، نه تا آخر بلوک.
+
+این مثال خطا می‌دهد:
+
+```rust
+fn main() {
+    let mut s = String::from("hello");
+    let r1 = &s;
+    let r2 = &mut s;
+    println!("{r1} {r2}");
+}
+```
+
+**دلیل:** اگر کسی در حال خواندن است (`r1`) و دیگری در حال نوشتن (`r2`)، خواننده ممکن است داده نیمه‌تمام ببیند. قانون Rust این وضعیت را از اساس غیرممکن می‌کند و همین **Data Race** را در زمان کامپایل حذف می‌کند.
+
+### ارجاع آویزان (Dangling Reference)
+
+```rust
+fn dangle() -> &String {
+    let s = String::from("hello");
+    &s
+}
+```
+
+این کد کامپایل نمی‌شود. `s` در پایان تابع Drop می‌شود و ارجاعی که برمی‌گردانیم به حافظه آزادشده اشاره می‌کند. Rust از این جلوگیری می‌کند. راه درست، برگرداندن خود مقدار است:
+
+```rust
+fn no_dangle() -> String {
+    let s = String::from("hello");
+    s
+}
+```
+
+## ۴.۸ اسلایس (Slice)
+
+اسلایس یک ارجاع به **بخشی** از یک مجموعه است، بدون مالکیت.
+
+### اسلایس رشته
+
+```rust
+fn main() {
+    let s = String::from("hello world");
+
+    let hello = &s[0..5];
+    let world = &s[6..11];
+    let start = &s[..5];
+    let end = &s[6..];
+    let all = &s[..];
+
+    println!("{hello} {world} {start} {end} {all}");
+}
+```
+
+- `&s[0..5]` از اندیس ۰ تا قبل از ۵.
+- نوع این مقدار `&str` است.
+- **هشدار:** اندیس‌ها **بایت** هستند، نه حرف. برای متن فارسی که هر حرف ۲ بایت است، بریدن وسط یک حرف باعث Panic می‌شود.
+
+### مثال کاربردی: اولین کلمه
+
+```rust
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &s[0..i];
+        }
+    }
+
+    &s[..]
+}
+
+fn main() {
+    let sentence = String::from("hello big world");
+    let word = first_word(&sentence);
+    println!("{word}");
+}
+```
+
+توضیح خط‌به‌خط:
+
+- `s.as_bytes()`: رشته را به آرایه‌ای از بایت‌ها نگاه می‌کند.
+- `bytes.iter()`: یک تکرارکننده روی عناصر.
+- `.enumerate()`: به هر عنصر یک شماره اندیس می‌چسباند و جفت `(i, item)` می‌دهد.
+- `&item`: الگو برای باز کردن ارجاع؛ `item` مقدار `u8` می‌شود.
+- `b' '`: بایت لفظی فاصله.
+- `return &s[0..i]`: اسلایس تا قبل از فاصله.
+
+مزیت بزرگ: چون `word` یک ارجاع به `sentence` است، اگر سعی کنید `sentence.clear()` را صدا بزنید **قبل از آخرین استفاده از `word`**، کامپایلر خطا می‌دهد. این باگ‌ها در C بی‌صدا رخ می‌دهند.
+
+### چرا پارامتر `&str` بهتر از `&String` است؟
+
+با `&str` تابع هم رشته لفظی و هم `&String` را می‌پذیرد (چون `&String` خودکار به `&str` تبدیل می‌شود). همیشه برای پارامتر رشته‌ای `&str` بنویسید.
+
+### اسلایس آرایه
+
+```rust
+fn main() {
+    let a = [1, 2, 3, 4, 5];
+    let slice: &[i32] = &a[1..3];
+    println!("{:?}", slice);
+}
+```
+
+نوع `&[i32]` یعنی اسلایسی از عددهای `i32`.
+
+## ۴.۹ جمع‌بندی فصل چهارم
+
+| مفهوم | کار |
+|---|---|
+| **Move** | انتقال مالکیت؛ مقدار قبلی نامعتبر می‌شود |
+| **Clone** | کپی عمیق صریح |
+| **Copy** | کپی خودکار برای انواع ساده Stack |
+| **`&T`** | قرض فقط خواندنی، به هر تعداد |
+| **`&mut T`** | قرض نوشتنی، فقط یکی |
+| **Slice** | ارجاع به بخشی از داده |
+
+## ✅ تمرین‌های فصل چهارم
+
+1. چرا `let a = String::from("x"); let b = a; println!("{a}");` خطا می‌دهد؟ با کلمات خودتان بنویسید.
+2. تابعی بنویسید که `&mut String` بگیرد و `"!"` به انتهایش اضافه کند.
+3. تابعی بنویسید که آخرین کلمه یک جمله را به‌صورت `&str` برگرداند.
+4. این کد را اصلاح کنید تا کامپایل شود:
+
+```rust
+fn main() {
+    let r;
+    {
+        let x = 5;
+        r = &x;
+    }
+    println!("{r}");
+}
+```
+
+(راهنما: `x` باید طولانی‌تر از `r` زنده بماند.)
+
+---
+
+# فصل پنجم: ساختارها (Struct)
+
+تا اینجا فقط داده‌های ساده داشتیم. اما در دنیای واقعی، داده‌ها «موجودیت» هستند: یک کاربر، یک سرور، یک بازیکن. **Struct** به ما اجازه می‌دهد چند مقدار مرتبط را زیر یک نام و با برچسب فیلد کنار هم بگذاریم.
+
+## ۵.۱ تعریف و ساخت Struct
+
+```rust
+struct User {
+    username: String,
+    email: String,
+    level: u32,
+    active: bool,
+}
+
+fn main() {
+    let user1 = User {
+        username: String::from("amir"),
+        email: String::from("amir@example.com"),
+        level: 1,
+        active: true,
+    };
+
+    println!("{} {}", user1.username, user1.level);
+}
+```
+
+### توضیح کاراکتر به کاراکتر
+
+- `struct User {`: تعریف یک نوع جدید به نام `User`. نام نوع‌ها در Rust به‌صورت `PascalCase` (هر کلمه با حرف بزرگ) است.
+- `username: String,`: یک **فیلد** با نام `username` و نوع `String`. بین فیلدها ویرگول `,` می‌گذاریم (حتی بعد از آخری).
+- `User { ... }` داخل `main`: ساخت یک **نمونه (Instance)**. برای هر فیلد، `نام: مقدار` می‌نویسیم. ترتیب مهم نیست.
+- `user1.username`: دسترسی به فیلد با نقطه.
+
+## ۵.۲ تغییر فیلدها
+
+کل نمونه باید `mut` باشد؛ Rust اجازه نمی‌دهد فقط یک فیلد را تغییرپذیر کنید:
+
+```rust
+fn main() {
+    let mut user = User {
+        username: String::from("sara"),
+        email: String::from("sara@example.com"),
+        level: 1,
+        active: true,
+    };
+
+    user.level = 2;
+    println!("{}", user.level);
+}
+
+struct User {
+    username: String,
+    email: String,
+    level: u32,
+    active: bool,
+}
+```
+
+## ۵.۳ تابع سازنده و میان‌بر نام فیلد
+
+```rust
+fn build_user(username: String, email: String) -> User {
+    User {
+        username,
+        email,
+        level: 1,
+        active: true,
+    }
+}
+```
+
+وقتی نام پارامتر با نام فیلد یکی است، می‌توانید به‌جای `username: username` فقط `username` بنویسید. به آن **Field Init Shorthand** می‌گویند.
+
+## ۵.۴ ساخت از روی نمونه دیگر (Struct Update Syntax)
+
+```rust
+fn main() {
+    let user1 = User {
+        username: String::from("ali"),
+        email: String::from("ali@example.com"),
+        level: 5,
+        active: true,
+    };
+
+    let user2 = User {
+        email: String::from("ali2@example.com"),
+        ..user1
+    };
+
+    println!("{} {}", user2.username, user2.email);
+}
+
+struct User {
+    username: String,
+    email: String,
+    level: u32,
+    active: bool,
+}
+```
+
+`..user1` یعنی «بقیه فیلدها را از `user1` بردار». **توجه:** چون `username` از نوع `String` است، مالکیتش به `user2` Move می‌شود و `user1` بعد از آن تا حدی نامعتبر است.
+
+## ۵.۵ Tuple Struct و Unit Struct
+
+```rust
+struct Color(u8, u8, u8);
+struct Point(i32, i32, i32);
+struct Marker;
+
+fn main() {
+    let red = Color(255, 0, 0);
+    let origin = Point(0, 0, 0);
+    println!("{} {}", red.0, origin.1);
+    let _m = Marker;
+}
+```
+
+- **Tuple Struct**: فیلدها نام ندارند، با شماره‌ی `.0` و `.1` در دسترس‌اند. دو نوع `Color` و `Point` با اینکه ساختار مشابه دارند، **نوع‌های متفاوتی** هستند و قابل جایگزینی نیستند.
+- **Unit Struct**: بدون هیچ فیلد؛ برای وقتی که فقط به یک «نشانه نوع» نیاز دارید.
+
+## ۵.۶ چاپ Struct با `Debug`
+
+```rust
+#[derive(Debug)]
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let rect = Rectangle { width: 30, height: 50 };
+    println!("{:?}", rect);
+    println!("{:#?}", rect);
+}
+```
+
+`#[derive(Debug)]` یک **Attribute** است؛ از کامپایلر می‌خواهد کد لازم برای چاپ Debug را به‌طور خودکار تولید کند. خروجی `{:#?}` به‌صورت چندخطی و خوانا است.
+
+## ۵.۷ متدها (Methods) با `impl`
+
+متد یک تابع است که **داخل بلوک `impl`** برای یک نوع تعریف می‌شود و پارامتر اولش همیشه `self` است.
+
+```rust
+#[derive(Debug)]
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+
+    fn can_hold(&self, other: &Rectangle) -> bool {
+        self.width > other.width && self.height > other.height
+    }
+
+    fn scale(&mut self, factor: u32) {
+        self.width *= factor;
+        self.height *= factor;
+    }
+}
+
+fn main() {
+    let mut rect1 = Rectangle { width: 30, height: 50 };
+    let rect2 = Rectangle { width: 10, height: 20 };
+
+    println!("Area: {}", rect1.area());
+    println!("Can hold: {}", rect1.can_hold(&rect2));
+
+    rect1.scale(2);
+    println!("{:?}", rect1);
+}
+```
+
+### توضیح
+
+- `impl Rectangle {`: یعنی «پیاده‌سازی (Implementation) چیزهایی برای نوع `Rectangle`».
+- `&self`: مخفف `self: &Self`. متد فقط **می‌خواند** (قرض غیرتغییرپذیر). رایج‌ترین حالت.
+- `&mut self`: متد می‌تواند فیلدها را **تغییر دهد**.
+- `self` (بدون `&`): متد **مالکیت** نمونه را می‌گیرد و نمونه بعد از آن قابل استفاده نیست. معمولاً برای تبدیل یک نوع به نوع دیگر.
+- `rect1.area()`: صدا زدن متد با نقطه. Rust خودکار `&` یا `&mut` را اضافه می‌کند (**Automatic Referencing**).
+
+## ۵.۸ توابع وابسته (Associated Functions)
+
+توابعی که `self` ندارند و با `::` صدا زده می‌شوند، مثل سازنده در زبان‌های دیگر:
+
+```rust
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn new(width: u32, height: u32) -> Self {
+        Self { width, height }
+    }
+
+    fn square(size: u32) -> Self {
+        Self { width: size, height: size }
+    }
+}
+
+fn main() {
+    let r = Rectangle::new(10, 20);
+    let s = Rectangle::square(15);
+    println!("{} {}", r.width, s.height);
+}
+```
+
+- `Self` با S بزرگ، یعنی «همین نوعی که `impl` برایش نوشته شده».
+- `String::from` که قبلاً دیدید هم یک تابع وابسته است.
+- در Rust نام سازنده `new` فقط یک **قرارداد** است، نه کلیدواژه.
+
+می‌توانید چند بلوک `impl` برای یک نوع بنویسید؛ این در فصل Trait کاربرد پیدا می‌کند.
+
+## ✅ تمرین‌های فصل پنجم
+
+1. Struct با نام `Book` بسازید با فیلدهای `title`, `author`, `pages`.
+2. برای آن متدی بنویسید که بگوید کتاب «بلند» است یا نه (بیش از ۳۰۰ صفحه).
+3. Struct با نام `Counter` بسازید که متد `increment` و `get` داشته باشد.
+4. یک `Server` برای ربات دیسکورد مدل کنید: `name`, `members`, `is_boosted`.
+
+---
+
+# فصل ششم: شمارش‌ها (Enum) و الگوشکنی (Pattern Matching)
+
+اگر Struct یعنی «این **و** آن»، Enum یعنی «این **یا** آن». یک مقدار از Enum دقیقاً یکی از حالت‌های ممکن را دارد.
+
+## ۶.۱ تعریف Enum
+
+```rust
+enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+fn main() {
+    let heading = Direction::Up;
+
+    match heading {
+        Direction::Up => println!("Going up"),
+        Direction::Down => println!("Going down"),
+        Direction::Left => println!("Going left"),
+        Direction::Right => println!("Going right"),
+    }
+}
+```
+
+هر حالت را **Variant** می‌نامند و با `::` از طریق نام Enum در دسترس است.
+
+## ۶.۲ حالت‌های دارای داده
+
+قدرت واقعی Enum در Rust این است که هر Variant می‌تواند **داده با ساختار متفاوت** داشته باشد:
+
+```rust
+enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(u8, u8, u8),
+}
+
+impl Message {
+    fn describe(&self) {
+        match self {
+            Message::Quit => println!("Quit"),
+            Message::Move { x, y } => println!("Move to {x},{y}"),
+            Message::Write(text) => println!("Text: {text}"),
+            Message::ChangeColor(r, g, b) => println!("Color {r},{g},{b}"),
+        }
+    }
+}
+
+fn main() {
+    let msgs = [
+        Message::Quit,
+        Message::Move { x: 3, y: 4 },
+        Message::Write(String::from("hello")),
+        Message::ChangeColor(0, 128, 255),
+    ];
+
+    for m in &msgs {
+        m.describe();
+    }
+}
+```
+
+- `Quit` بدون داده است.
+- `Move { x, y }` مثل Struct دارای فیلد نام‌دار است.
+- `Write(String)` مثل Tuple Struct یک مقدار دارد.
+- `ChangeColor(u8, u8, u8)` سه مقدار دارد.
+
+در زبان‌های دیگر برای این کار باید چند کلاس یا Struct جدا بنویسید.
+
+## ۶.۳ `Option`: جایگزین null
+
+Rust مفهوم `null` ندارد، چون «میلیارد دلار اشتباه» نام گرفته است. به‌جای آن Enum استاندارد `Option` را داریم:
+
+```rust
+enum Option<T> {
+    None,
+    Some(T),
+}
+```
+
+`T` یک **جنریک** است (فصل نهم). یعنی `Option<i32>` می‌تواند `Some(5)` یا `None` باشد.
+
+```rust
+fn main() {
+    let some_number = Some(5);
+    let some_text = Some("hello");
+    let absent: Option<i32> = None;
+
+    println!("{:?} {:?} {:?}", some_number, some_text, absent);
+}
+```
+
+**چرا از null بهتر است؟** `Option<i32>` و `i32` دو نوع متفاوت‌اند. نمی‌توانید `Option<i32>` را مستقیم با عدد جمع کنید:
+
+```rust
+fn main() {
+    let x: i32 = 5;
+    let y: Option<i32> = Some(5);
+    let sum = x + y;
+}
+```
+
+کامپایلر شما را مجبور می‌کند ابتدا حالت `None` را بررسی کنید. پس خطای معروف «Null Pointer Exception» در Rust از اساس رخ نمی‌دهد.
+
+## ۶.۴ `match` به‌صورت کامل
+
+```rust
+fn plus_one(x: Option<i32>) -> Option<i32> {
+    match x {
+        None => None,
+        Some(i) => Some(i + 1),
+    }
+}
+
+fn main() {
+    println!("{:?}", plus_one(Some(5)));
+    println!("{:?}", plus_one(None));
+}
+```
+
+قاعده‌ها:
+
+- `match` به‌ترتیب الگوها را بررسی می‌کند و اولین مطابقت را اجرا می‌کند.
+- `match` باید **جامع (Exhaustive)** باشد. اگر یک حالت را فراموش کنید، **خطای کامپایل** می‌گیرید. این ویژگی در بازنویسی (Refactor) نجات‌دهنده است: وقتی Variant جدید به Enum اضافه کنید، کامپایلر تمام جاهایی که باید به‌روز شوند را نشان می‌دهد.
+
+### الگوهای پیشرفته
+
+```rust
+fn main() {
+    let n = 7;
+
+    match n {
+        1 => println!("one"),
+        2 | 3 => println!("two or three"),
+        4..=6 => println!("four to six"),
+        x if x % 2 == 1 => println!("odd: {x}"),
+        _ => println!("something else"),
+    }
+}
+```
+
+- `2 | 3`: یا.
+- `4..=6`: بازه.
+- `x if x % 2 == 1`: **Match Guard**؛ شرط اضافی.
+- `_`: پیش‌فرض.
+
+### استخراج مقدار با `@`
+
+```rust
+fn main() {
+    let age = 25;
+    match age {
+        n @ 18..=30 => println!("Young adult: {n}"),
+        n => println!("Other: {n}"),
+    }
+}
+```
+
+## ۶.۵ `if let`: ساده‌تر برای یک حالت
+
+اگر فقط یک الگو برایتان مهم است:
+
+```rust
+fn main() {
+    let favorite: Option<&str> = Some("Rust");
+
+    if let Some(lang) = favorite {
+        println!("Favorite is {lang}");
+    } else {
+        println!("No favorite");
+    }
+}
+```
+
+معادل `match` با یک شاخه و `_ => {}` است ولی کوتاه‌تر.
+
+## ۶.۶ `let else`
+
+```rust
+fn describe(value: Option<i32>) {
+    let Some(n) = value else {
+        println!("No value");
+        return;
+    };
+    println!("Got {n}");
+}
+
+fn main() {
+    describe(Some(10));
+    describe(None);
+}
+```
+
+اگر الگو نخورد، شاخه `else` باید از تابع خارج شود. این روش کد را «خطی» و خوانا نگه می‌دارد.
+
+## ۶.۷ `while let`
+
+```rust
+fn main() {
+    let mut stack = vec![1, 2, 3];
+
+    while let Some(top) = stack.pop() {
+        println!("{top}");
+    }
+}
+```
+
+تا وقتی `pop` مقدار `Some` برمی‌گرداند، حلقه ادامه دارد.
+
+## ✅ تمرین‌های فصل ششم
+
+1. Enum ای به نام `Command` برای ربات دیسکورد بسازید: `Ban(String)`, `Kick(String)`, `Mute { user: String, minutes: u32 }`, `Help`.
+2. تابعی بنویسید که یک `Command` بگیرد و با `match` پیام مناسب چاپ کند.
+3. تابعی بنویسید که یک `Option<i32>` بگیرد و اگر `Some` بود دو برابرش را برگرداند.
+4. تابعی بنویسید که یک سکه (`Penny`, `Nickel`, `Dime`, `Quarter`) بگیرد و مقدار آن را به سنت برگرداند.
+
+---
+
+# فصل هفتم: مجموعه‌ها: Vec، String و HashMap
+
+مجموعه‌ها (Collections) داده را روی **Heap** نگه می‌دارند، پس طول آن‌ها در زمان اجرا می‌تواند تغییر کند. سه مجموعه رایج:
+
+## ۷.۱ بردار (`Vec<T>`)
+
+بردار یک لیست **رشدپذیر** از مقادیر هم‌نوع است، شبیه `list` در پایتون ولی با یک نوع ثابت.
+
+```rust
+fn main() {
+    let mut numbers: Vec<i32> = Vec::new();
+    numbers.push(10);
+    numbers.push(20);
+    numbers.push(30);
+
+    let letters = vec!['a', 'b', 'c'];
+
+    println!("{:?} {:?}", numbers, letters);
+}
+```
+
+- `Vec::new()`: بردار خالی.
+- `vec![...]`: **ماکرو** برای ساخت سریع بردار با مقدار اولیه.
+- `push`: اضافه به انتها.
+
+### خواندن عناصر
+
+```rust
+fn main() {
+    let v = vec![10, 20, 30];
+
+    let third = &v[2];
+    println!("Third: {third}");
+
+    match v.get(10) {
+        Some(value) => println!("Got {value}"),
+        None => println!("Index out of range"),
+    }
+}
+```
+
+- `&v[2]`: سریع، ولی اگر اندیس معتبر نباشد **Panic** می‌کند.
+- `v.get(2)`: `Option<&T>` برمی‌گرداند؛ ایمن.
+
+### قانون قرض‌گیری و بردار
+
+```rust
+fn main() {
+    let mut v = vec![1, 2, 3];
+    let first = &v[0];
+    v.push(4);
+    println!("{first}");
+}
+```
+
+این کد کامپایل نمی‌شود. چرا؟ `push` ممکن است بردار را به حافظه جدید منتقل کند (چون جا کم بیاید)، و `first` به حافظه قدیمی اشاره می‌کند که آزاد شده. این دقیقاً همان باگ Dangling Pointer است که Rust قبل از اجرا می‌گیرد.
+
+### پیمایش و تغییر
+
+```rust
+fn main() {
+    let mut v = vec![1, 2, 3];
+
+    for n in &v {
+        println!("{n}");
+    }
+
+    for n in &mut v {
+        *n += 10;
+    }
+
+    println!("{:?}", v);
+}
+```
+
+- `&v`: ارجاع غیرتغییرپذیر، فقط خواندن.
+- `&mut v`: ارجاع تغییرپذیر.
+- `*n`: عملگر **Dereference**؛ به مقدار پشت ارجاع دسترسی می‌دهد. بدون ستاره، `n` یک ارجاع است نه عدد.
+
+### متدهای مهم Vec
+
+| متد | کار |
+|---|---|
+| `push(x)` | اضافه به انتها |
+| `pop()` | برداشتن از انتها (`Option`) |
+| `insert(i, x)` | درج در اندیس |
+| `remove(i)` | حذف و برگرداندن عنصر |
+| `len()` | تعداد |
+| `is_empty()` | خالی است؟ |
+| `contains(&x)` | شامل است؟ |
+| `sort()` | مرتب‌سازی |
+| `reverse()` | وارونه |
+| `clear()` | پاک کردن همه |
+
+### ذخیره انواع مختلف با Enum
+
+```rust
+enum Cell {
+    Int(i32),
+    Float(f64),
+    Text(String),
+}
+
+fn main() {
+    let row = vec![
+        Cell::Int(3),
+        Cell::Text(String::from("blue")),
+        Cell::Float(10.12),
+    ];
+    println!("{}", row.len());
+}
+```
+
+## ۷.۲ رشته (`String`) به‌صورت عمیق
+
+Rust دو نوع رشته اصلی دارد:
+
+| نوع | مالکیت | تغییرپذیری | محل |
+|---|---|---|---|
+| `&str` | قرضی (Slice) | خیر | هرجا (معمولاً داخل باینری) |
+| `String` | مالک | بله | Heap |
+
+### ساخت و ترکیب
+
+```rust
+fn main() {
+    let mut s = String::new();
+    s.push_str("Hello");
+    s.push(' ');
+    s.push_str("World");
+
+    let a = String::from("foo");
+    let b = String::from("bar");
+    let c = a + &b;
+
+    let x = String::from("tic");
+    let y = String::from("tac");
+    let z = String::from("toe");
+    let game = format!("{x}-{y}-{z}");
+
+    println!("{s} {c} {game}");
+}
+```
+
+- `push_str` رشته و `push` یک کاراکتر اضافه می‌کند.
+- `a + &b`: **`a` Move می‌شود** و `b` قرض داده می‌شود. بعد از این خط `a` غیرقابل استفاده است.
+- `format!`: مثل `println!` ولی به‌جای چاپ، `String` برمی‌گرداند و هیچ‌چیز را Move نمی‌کند.
+
+### چرا نمی‌شود `s[0]` نوشت؟
+
+```rust
+fn main() {
+    let s = String::from("hello");
+    let h = s[0];
+}
+```
+
+خطا می‌دهد، چون `String` در واقع UTF-8 است و هر حرف ممکن است ۱ تا ۴ بایت باشد. اندیس عددی «بایت» را می‌گیرد، نه «حرف». پس Rust اجازه نمی‌دهد که تصادفاً وسط یک حرف را برش دهید.
+
+برای کار با حرف‌ها:
+
+```rust
+fn main() {
+    let word = "hello";
+
+    for c in word.chars() {
+        println!("{c}");
+    }
+
+    for b in word.bytes() {
+        println!("{b}");
+    }
+
+    println!("{}", word.len());
+    println!("{}", word.chars().count());
+}
+```
+
+برای رشته‌های فارسی همیشه از `.chars()` استفاده کنید.
+
+### متدهای پرکاربرد رشته
+
+```rust
+fn main() {
+    let text = String::from("  Rust is fast  ");
+
+    println!("{}", text.trim());
+    println!("{}", text.to_uppercase());
+    println!("{}", text.replace("fast", "safe"));
+    println!("{}", text.contains("Rust"));
+    println!("{}", text.starts_with("  R"));
+
+    for part in text.trim().split(' ') {
+        println!("[{part}]");
+    }
+}
+```
+
+## ۷.۳ نقشه هش (`HashMap<K, V>`)
+
+مثل `dict` در پایتون: کلید را به مقدار نگاشت می‌کند.
+
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let mut scores: HashMap<String, i32> = HashMap::new();
+
+    scores.insert(String::from("Blue"), 10);
+    scores.insert(String::from("Red"), 50);
+
+    let team = String::from("Blue");
+    let score = scores.get(&team).copied().unwrap_or(0);
+    println!("{score}");
+
+    for (key, value) in &scores {
+        println!("{key}: {value}");
+    }
+}
+```
+
+### توضیح
+
+- `use std::collections::HashMap;`: چون `HashMap` در Prelude نیست باید وارد (Import) شود. `use` مثل `import` است.
+- `scores.get(&team)`: `Option<&i32>` برمی‌گرداند.
+- `.copied()`: از `Option<&i32>` به `Option<i32>`.
+- `.unwrap_or(0)`: اگر `None` بود، مقدار پیش‌فرض ۰.
+- ترتیب پیمایش **تضمین نیست**.
+
+### مالکیت در HashMap
+
+مقادیر `Copy` کپی می‌شوند و مقادیر مثل `String` **Move** می‌شوند به داخل نقشه.
+
+### به‌روزرسانی
+
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let mut map = HashMap::new();
+
+    map.insert("a", 1);
+    map.insert("a", 2);
+
+    map.entry("b").or_insert(5);
+    map.entry("b").or_insert(99);
+
+    println!("{:?}", map.get("a"));
+    println!("{:?}", map.get("b"));
+}
+```
+
+`entry(...).or_insert(...)` فقط وقتی کلید وجود ندارد مقدار می‌گذارد.
+
+### مثال کلاسیک: شمارش کلمات
+
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let text = "hello world wonderful world";
+    let mut counts = HashMap::new();
+
+    for word in text.split_whitespace() {
+        let count = counts.entry(word).or_insert(0);
+        *count += 1;
+    }
+
+    println!("{:?}", counts);
+}
+```
+
+- `or_insert(0)` یک `&mut i32` برمی‌گرداند.
+- `*count += 1`: با ستاره مقدار پشت ارجاع را افزایش می‌دهیم.
+
+مثال دیسکوردی: شمارش تعداد پیام هر کاربر یک سرور با همین الگو انجام می‌شود (`user_id` به‌عنوان کلید).
+
+## ✅ تمرین‌های فصل هفتم
+
+1. برداری از ۱۰ عدد بسازید، اعداد زوج را فیلتر کنید و مجموعشان را چاپ کنید.
+2. رشته‌ای بگیرید و تعداد هر حرف را در یک `HashMap<char, usize>` بشمارید.
+3. تابعی بنویسید که میانه (Median) یک بردار از اعداد را حساب کند.
+4. یک «لیدربورد» بسازید که نام بازیکن را به امتیازش نگاشت کند و به ترتیب نزولی چاپ کند. (راهنما: کلیدها را در یک `Vec` بریزید و `sort_by` بزنید.)
+
+---
+
+# فصل هشتم: مدیریت خطا
+
+Rust خطاها را به دو دسته تقسیم می‌کند:
+
+- **خطای غیرقابل بازیابی (Unrecoverable)**: برنامه نمی‌تواند ادامه دهد → `panic!`
+- **خطای قابل بازیابی (Recoverable)**: می‌توانیم واکنش نشان دهیم → `Result`
+
+Rust **Exception ندارد** (try/catch). خطا یک مقدار معمولی است که در نوع برگشتی تابع دیده می‌شود، پس هیچ خطایی پنهان نمی‌ماند.
+
+## ۸.۱ `panic!`
+
+```rust
+fn main() {
+    panic!("Something went terribly wrong");
+}
+```
+
+برنامه پیام را چاپ می‌کند، پشته را باز می‌کند (Unwind) و متوقف می‌شود. Panic برای **باگ‌های برنامه‌نویس** است، نه خطاهای معمول (مثل فایل پیدا نشد).
+
+برای دیدن Backtrace:
+
+```bash
+RUST_BACKTRACE=1 cargo run
+```
+
+## ۸.۲ `Result<T, E>`
+
+```rust
+enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
+
+`Ok(T)` یعنی موفقیت با مقدار `T` و `Err(E)` یعنی شکست با خطای `E`.
+
+```rust
+use std::fs::File;
+
+fn main() {
+    let file_result = File::open("data.txt");
+
+    match file_result {
+        Ok(file) => println!("Opened: {:?}", file),
+        Err(error) => println!("Failed: {error}"),
+    }
+}
+```
+
+### میان‌برها
+
+```rust
+use std::fs::File;
+
+fn main() {
+    let f1 = File::open("data.txt").unwrap();
+    let f2 = File::open("data.txt").expect("Failed to open data.txt");
+    let f3 = File::open("data.txt").unwrap_or_else(|_| {
+        File::create("data.txt").expect("Cannot create file")
+    });
+}
+```
+
+- `unwrap()`: اگر `Ok` بود مقدار، وگرنه Panic.
+- `expect("msg")`: مثل `unwrap` ولی با پیام دلخواه. در پروژه‌های واقعی از `expect` بهتر است.
+- `unwrap_or_else(|_| ...)`: برای محاسبه مقدار جایگزین در صورت خطا. `|_|` یک **Closure** است (فصل دهم).
+
+## ۸.۳ عملگر `?`
+
+انتشار خطا (Error Propagation) بدون نوشتن `match` طولانی:
+
+```rust
+use std::fs::File;
+use std::io::{self, Read};
+
+fn read_file(path: &str) -> Result<String, io::Error> {
+    let mut file = File::open(path)?;
+    let mut content = String::new();
+    file.read_to_string(&mut content)?;
+    Ok(content)
+}
+
+fn main() {
+    match read_file("data.txt") {
+        Ok(text) => println!("{text}"),
+        Err(e) => println!("Error: {e}"),
+    }
+}
+```
+
+### توضیح `?`
+
+- اگر نتیجه `Ok(v)` باشد، مقدار `v` از عبارت بیرون می‌آید و اجرا ادامه می‌یابد.
+- اگر `Err(e)` باشد، تابع **همان لحظه** خارج می‌شود و `Err(e)` را به صدازننده برمی‌گرداند.
+- `?` فقط در تابعی کار می‌کند که نوع برگشتی آن `Result` (یا `Option`) باشد.
+- `Ok(content)` آخر تابع: مقدار موفق را در `Ok` می‌پیچیم.
+
+`main` هم می‌تواند `Result` برگرداند:
+
+```rust
+use std::error::Error;
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let n: i32 = "42".parse()?;
+    println!("{n}");
+    Ok(())
+}
+```
+
+`Box<dyn Error>` یعنی «هر نوع خطایی» (فصل ۱۱ و ۹ برای فهم کامل).
+
+`?` روی `Option` هم کار می‌کند:
+
+```rust
+fn first_char_upper(text: &str) -> Option<char> {
+    let c = text.chars().next()?;
+    Some(c.to_ascii_uppercase())
+}
+```
+
+## ۸.۴ تعریف خطای اختصاصی
+
+```rust
+use std::fmt;
+
+#[derive(Debug)]
+enum ConfigError {
+    MissingKey(String),
+    InvalidNumber(String),
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            ConfigError::MissingKey(k) => write!(f, "missing key: {k}"),
+            ConfigError::InvalidNumber(v) => write!(f, "invalid number: {v}"),
+        }
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+fn parse_port(value: Option<&str>) -> Result<u16, ConfigError> {
+    let raw = value.ok_or_else(|| ConfigError::MissingKey("port".to_string()))?;
+    raw.parse::<u16>()
+        .map_err(|_| ConfigError::InvalidNumber(raw.to_string()))
+}
+
+fn main() {
+    println!("{:?}", parse_port(Some("8080")));
+    println!("{:?}", parse_port(Some("abc")));
+    println!("{:?}", parse_port(None));
+}
+```
+
+- `ok_or_else`: `Option` را به `Result` تبدیل می‌کند.
+- `map_err`: نوع خطا را عوض می‌کند.
+- `impl fmt::Display`: برای اینکه خطا با `{}` قابل چاپ باشد.
+
+در پروژه‌های واقعی از Crateهای `thiserror` (برای کتابخانه‌ها) و `anyhow` (برای برنامه‌ها) استفاده می‌شود که این کدهای تکراری را حذف می‌کنند.
+
+## ۸.۵ قاعده انتخاب: `panic!` یا `Result`؟
+
+- برای **خطای قابل پیش‌بینی** (ورودی کاربر، فایل، شبکه): `Result`.
+- برای **نقض قرارداد داخلی** که نشان از باگ است: `panic!`.
+- در نمونه‌های کوتاه، تست‌ها و پروتوتایپ: `unwrap` / `expect` قابل قبول است.
+
+## ✅ تمرین‌های فصل هشتم
+
+1. تابعی بنویسید که رشته بگیرد و `Result<i32, String>` برگرداند (تبدیل به عدد).
+2. تابعی بنویسید که دو رشته را به عدد تبدیل کند و با `?` جمع‌شان را برگرداند.
+3. یک Enum خطا برای یک سیستم ورود (Login) بسازید: `UserNotFound`, `WrongPassword`, `Banned`.
+4. تابع `divide(a, b)` بنویسید که در تقسیم بر صفر `Err` برگرداند.
+
+---
+
+# فصل نهم: جنریک‌ها، ترِیت‌ها و طول عمر
+
+## ۹.۱ جنریک (Generics)
+
+فرض کنید می‌خواهید بزرگ‌ترین مقدار را در یک لیست پیدا کنید. بدون جنریک باید برای `i32` و `f64` و `char` سه تابع جدا بنویسید. جنریک یعنی **«یک تابع برای هر نوع»**:
+
+```rust
+fn largest<T: PartialOrd>(list: &[T]) -> &T {
+    let mut largest = &list[0];
+
+    for item in list {
+        if item > largest {
+            largest = item;
+        }
+    }
+
+    largest
+}
+
+fn main() {
+    let numbers = vec![34, 50, 25, 100, 65];
+    let chars = vec!['y', 'm', 'a', 'q'];
+    println!("{}", largest(&numbers));
+    println!("{}", largest(&chars));
+}
+```
+
+### توضیح
+
+- `<T: PartialOrd>`: `T` یک نوع دلخواه است که **باید** ویژگی `PartialOrd` (قابل مقایسه با `>`) را داشته باشد. به این **Trait Bound** می‌گویند.
+- `&[T]`: اسلایسی از `T`.
+- `&T`: ارجاع به عنصر، تا نیازی به کپی نباشد.
+
+### Struct و Enum جنریک
+
+```rust
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Point<T> {
+    fn x(&self) -> &T {
+        &self.x
+    }
+}
+
+impl Point<f64> {
+    fn distance_from_origin(&self) -> f64 {
+        (self.x.powi(2) + self.y.powi(2)).sqrt()
+    }
+}
+
+fn main() {
+    let int_point = Point { x: 5, y: 10 };
+    let float_point = Point { x: 1.0, y: 4.0 };
+    println!("{}", int_point.x());
+    println!("{}", float_point.distance_from_origin());
+}
+```
+
+`Option<T>` و `Result<T, E>` و `Vec<T>` همگی جنریک هستند.
+
+**عملکرد:** Rust از **Monomorphization** استفاده می‌کند: در زمان کامپایل برای هر نوع واقعی یک نسخه اختصاصی تولید می‌کند. نتیجه این است که جنریک‌ها **هیچ هزینه زمان اجرایی ندارند**؛ همان Zero-Cost Abstraction.
+
+## ۹.۲ ترِیت (Trait)
+
+Trait مجموعه‌ای از رفتارهایی است که یک نوع می‌تواند داشته باشد؛ شبیه **Interface** در Java یا TypeScript.
+
+```rust
+trait Summary {
+    fn summarize_author(&self) -> String;
+
+    fn summarize(&self) -> String {
+        format!("(Read more from {}...)", self.summarize_author())
+    }
+}
+
+struct Tweet {
+    username: String,
+    content: String,
+}
+
+struct Article {
+    title: String,
+    author: String,
+}
+
+impl Summary for Tweet {
+    fn summarize_author(&self) -> String {
+        format!("@{}", self.username)
+    }
+}
+
+impl Summary for Article {
+    fn summarize_author(&self) -> String {
+        self.author.clone()
+    }
+
+    fn summarize(&self) -> String {
+        format!("{} by {}", self.title, self.author)
+    }
+}
+
+fn main() {
+    let tweet = Tweet {
+        username: String::from("rustlang"),
+        content: String::from("New release!"),
+    };
+    let article = Article {
+        title: String::from("Ownership explained"),
+        author: String::from("Amir"),
+    };
+
+    println!("{}", tweet.summarize());
+    println!("{}", article.summarize());
+    println!("{}", tweet.content);
+}
+```
+
+- `trait Summary {`: تعریف Trait.
+- متد بدون بدنه (`summarize_author`): هر نوع **باید** آن را پیاده کند.
+- متد با بدنه (`summarize`): **پیاده‌سازی پیش‌فرض**؛ نوع‌ها می‌توانند بازنویسی‌اش کنند.
+- `impl Summary for Tweet`: «`Tweet` ویژگی `Summary` را دارد».
+
+### Trait به‌عنوان پارامتر
+
+```rust
+fn notify(item: &impl Summary) {
+    println!("Breaking news! {}", item.summarize());
+}
+
+fn notify_generic<T: Summary>(item: &T) {
+    println!("Breaking news! {}", item.summarize());
+}
+
+fn both<T>(a: &T, b: &T) -> String
+where
+    T: Summary + Clone,
+{
+    format!("{} {}", a.summarize(), b.summarize())
+}
+```
+
+- `impl Summary`: مخفف‌نویسی ساده.
+- `<T: Summary>`: شکل کامل.
+- `where`: وقتی قید زیاد است، خوانایی را بالا می‌برد.
+- `+`: ترکیب چند Trait.
+
+### Trait به‌عنوان نوع بازگشتی
+
+```rust
+fn make_tweet() -> impl Summary {
+    Tweet {
+        username: String::from("rust"),
+        content: String::from("hi"),
+    }
+}
+```
+
+### Traitهای مهم کتابخانه استاندارد
+
+| Trait | کار |
+|---|---|
+| `Debug` | چاپ با `{:?}` |
+| `Display` | چاپ با `{}` |
+| `Clone` | کپی صریح با `.clone()` |
+| `Copy` | کپی ضمنی |
+| `PartialEq` / `Eq` | مقایسه برابری |
+| `PartialOrd` / `Ord` | ترتیب |
+| `Default` | مقدار پیش‌فرض |
+| `From` / `Into` | تبدیل نوع |
+| `Iterator` | پیمایش |
+| `Drop` | کد پاک‌سازی هنگام آزادسازی |
+
+اغلب با `derive` خودکار تولید می‌شوند:
+
+```rust
+#[derive(Debug, Clone, PartialEq, Default)]
+struct Config {
+    name: String,
+    retries: u32,
+}
+
+fn main() {
+    let a = Config::default();
+    let b = a.clone();
+    println!("{:?} {}", a, a == b);
+}
+```
+
+### پیاده‌سازی `From`
+
+```rust
+struct Celsius(f64);
+struct Fahrenheit(f64);
+
+impl From<Celsius> for Fahrenheit {
+    fn from(c: Celsius) -> Self {
+        Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)
+    }
+}
+
+fn main() {
+    let boiling = Celsius(100.0);
+    let f: Fahrenheit = boiling.into();
+    println!("{}", f.0);
+}
+```
+
+با نوشتن `From`، متد `.into()` به‌صورت خودکار ساخته می‌شود.
+
+### Trait Object (Dynamic Dispatch)
+
+وقتی نوع در زمان کامپایل مشخص نیست و می‌خواهید انواع مختلف را در یک لیست بریزید:
+
+```rust
+trait Shape {
+    fn area(&self) -> f64;
+}
+
+struct Circle {
+    radius: f64,
+}
+
+struct Square {
+    side: f64,
+}
+
+impl Shape for Circle {
+    fn area(&self) -> f64 {
+        3.14159 * self.radius * self.radius
+    }
+}
+
+impl Shape for Square {
+    fn area(&self) -> f64 {
+        self.side * self.side
+    }
+}
+
+fn main() {
+    let shapes: Vec<Box<dyn Shape>> = vec![
+        Box::new(Circle { radius: 2.0 }),
+        Box::new(Square { side: 3.0 }),
+    ];
+
+    for shape in &shapes {
+        println!("{}", shape.area());
+    }
+}
+```
+
+- `dyn Shape`: «هر چیزی که `Shape` است» و در زمان اجرا مشخص می‌شود (Dynamic Dispatch).
+- `Box<...>`: چون اندازه نوع‌ها متفاوت است باید روی Heap و پشت اشاره‌گر باشند.
+
+**تفاوت:** `impl Trait` و جنریک → **Static Dispatch** (سریع‌تر). `dyn Trait` → **Dynamic Dispatch** (انعطاف‌پذیرتر).
+
+## ۹.۳ طول عمر (Lifetimes)
+
+وقتی تابع ارجاع برمی‌گرداند، کامپایلر باید بداند آن ارجاع به کدام ورودی وابسته است:
+
+```rust
+fn longest(x: &str, y: &str) -> &str {
+    if x.len() > y.len() { x } else { y }
+}
+```
+
+این کامپایل نمی‌شود: `missing lifetime specifier`. کامپایلر نمی‌داند خروجی از `x` است یا `y`، پس نمی‌تواند مطمئن شود ارجاع آویزان نمی‌شود.
+
+### حاشیه‌نویسی طول عمر
+
+```rust
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}
+
+fn main() {
+    let string1 = String::from("long string");
+    let result;
+    {
+        let string2 = String::from("short");
+        result = longest(string1.as_str(), string2.as_str());
+        println!("{result}");
+    }
+}
+```
+
+- `'a`: یک **پارامتر طول عمر** (نام دلخواه، معمولاً `'a`).
+- `x: &'a str`: ورودی `x` حداقل به اندازه `'a` زنده است.
+- `-> &'a str`: خروجی هم برای همان مدت معتبر است.
+- معنی عملی: «خروجی از کوتاه‌ترین عمر بین ورودی‌ها بیشتر زنده نمی‌ماند».
+
+حاشیه‌نویسی **طول عمر را تغییر نمی‌دهد**؛ فقط رابطه‌ها را برای کامپایلر شرح می‌دهد.
+
+### قواعد حذف طول عمر (Elision)
+
+بیشتر وقت‌ها لازم نیست بنویسید، چون سه قاعده خودکار داریم:
+
+1. هر پارامتر ارجاعی، طول عمر خودش را می‌گیرد.
+2. اگر فقط **یک** پارامتر ورودی ارجاعی باشد، همان طول عمر به خروجی می‌رسد.
+3. اگر یکی از ورودی‌ها `&self` یا `&mut self` باشد، طول عمر `self` به خروجی می‌رسد.
+
+به همین دلیل `fn first_word(s: &str) -> &str` بدون `'a` کار می‌کند.
+
+### طول عمر در Struct
+
+```rust
+struct Excerpt<'a> {
+    part: &'a str,
+}
+
+fn main() {
+    let novel = String::from("Call me Ishmael. Some years ago...");
+    let first = novel.split('.').next().expect("No sentence found");
+    let excerpt = Excerpt { part: first };
+    println!("{}", excerpt.part);
+}
+```
+
+`Excerpt` یک ارجاع نگه می‌دارد، پس نمی‌تواند بیشتر از رشته اصلی زنده بماند.
+
+### `'static`
+
+```rust
+let s: &'static str = "I live for the entire program";
+```
+
+رشته‌های لفظی در خود فایل اجرایی ذخیره می‌شوند و تا آخر برنامه زنده‌اند.
+
+## ✅ تمرین‌های فصل نهم
+
+1. تابع جنریک `smallest` بنویسید.
+2. Trait ای به نام `Describe` تعریف کنید و برای `Book` و `Movie` پیاده کنید.
+3. Struct جنریک `Pair<T>` بسازید که متدی برای برگرداندن بزرگ‌تر دو مقدار داشته باشد.
+4. چرا تابع `longest` به `'a` نیاز دارد؟ با کلمات خودتان بنویسید.
+
+---
+
+# فصل دهم: کلوژرها و تکرارکننده‌ها
+
+## ۱۰.۱ کلوژر (Closure)
+
+کلوژر یک **تابع بی‌نام** است که می‌تواند **متغیرهای اطراف خودش** را «بگیرد».
+
+```rust
+fn main() {
+    let factor = 3;
+
+    let multiply = |x| x * factor;
+    let add = |a: i32, b: i32| -> i32 { a + b };
+
+    println!("{}", multiply(5));
+    println!("{}", add(2, 3));
+}
+```
+
+### توضیح
+
+- `|x|`: پارامترها بین دو خط عمودی.
+- `x * factor`: بدنه. `factor` از بیرون گرفته شده؛ چیزی که تابع معمولی نمی‌تواند.
+- نوع‌ها اغلب استنتاج می‌شوند.
+
+### سه روش گرفتن متغیر
+
+کلوژر به‌صورت خودکار ضعیف‌ترین روش لازم را انتخاب می‌کند:
+
+```rust
+fn main() {
+    let name = String::from("Amir");
+    let print_name = || println!("{name}");
+    print_name();
+    println!("{name}");
+
+    let mut count = 0;
+    let mut increment = || count += 1;
+    increment();
+    increment();
+    println!("{count}");
+
+    let data = vec![1, 2, 3];
+    let consume = move || println!("{:?}", data);
+    consume();
+}
+```
+
+- اولی ارجاع غیرتغییرپذیر می‌گیرد (`Fn`).
+- دومی ارجاع تغییرپذیر می‌گیرد (`FnMut`) و خودش باید `mut` باشد.
+- سومی با `move` **مالکیت** می‌گیرد (`FnOnce` یا `Fn`). `move` برای فرستادن کلوژر به **رشته‌های دیگر** ضروری است.
+
+### پارامتر کلوژر
+
+```rust
+fn apply<F: Fn(i32) -> i32>(f: F, value: i32) -> i32 {
+    f(value)
+}
+
+fn make_adder(n: i32) -> impl Fn(i32) -> i32 {
+    move |x| x + n
+}
+
+fn main() {
+    println!("{}", apply(|x| x * 2, 10));
+    let add5 = make_adder(5);
+    println!("{}", add5(10));
+}
+```
+
+## ۱۰.۲ تکرارکننده (Iterator)
+
+Iterator چیزی است که یکی‌یکی مقدار می‌دهد. Trait آن:
+
+```rust
+trait Iterator {
+    type Item;
+    fn next(&mut self) -> Option<Self::Item>;
+}
+```
+
+یعنی هر بار `next()` صدا زده شود، `Some(مقدار)` یا در پایان `None` برمی‌گرداند.
+
+```rust
+fn main() {
+    let v = vec![1, 2, 3];
+    let mut it = v.iter();
+
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+    println!("{:?}", it.next());
+}
+```
+
+حلقه `for` در واقع همین کار را پشت صحنه انجام می‌دهد.
+
+### سه نوع تکرار
+
+| متد | آیتم‌ها | استفاده |
+|---|---|---|
+| `iter()` | `&T` | فقط خواندن |
+| `iter_mut()` | `&mut T` | تغییر |
+| `into_iter()` | `T` | مصرف و مالکیت |
+
+### تنبل بودن (Laziness)
+
+تکرارکننده‌ها تا زمانی که **مصرف نشوند** کاری نمی‌کنند:
+
+```rust
+fn main() {
+    let v = vec![1, 2, 3];
+    let doubled = v.iter().map(|x| x * 2);
+    println!("Nothing happened yet");
+    let result: Vec<i32> = doubled.collect();
+    println!("{:?}", result);
+}
+```
+
+- `map`: **Adapter**؛ تکرارکننده جدید می‌سازد (تنبل).
+- `collect`: **Consumer**؛ واقعاً اجرا می‌کند و نتیجه را در مجموعه می‌ریزد.
+- نوع `Vec<i32>` را حتماً باید بنویسید تا `collect` بداند چه بسازد.
+
+### آداپترهای پرکاربرد
+
+```rust
+fn main() {
+    let nums = vec![1, 2, 3, 4, 5, 6];
+
+    let even_squares: Vec<i32> = nums
+        .iter()
+        .filter(|&&x| x % 2 == 0)
+        .map(|&x| x * x)
+        .collect();
+    println!("{:?}", even_squares);
+
+    let total: i32 = nums.iter().sum();
+    let max = nums.iter().max();
+    let any_big = nums.iter().any(|&x| x > 5);
+    let all_pos = nums.iter().all(|&x| x > 0);
+    let found = nums.iter().find(|&&x| x > 3);
+    let count = nums.iter().filter(|&&x| x > 2).count();
+
+    println!("{total} {:?} {any_big} {all_pos} {:?} {count}", max, found);
+
+    let names = vec!["a", "b", "c"];
+    let pairs: Vec<(usize, &&str)> = names.iter().enumerate().collect();
+    println!("{:?}", pairs);
+
+    let zipped: Vec<(i32, char)> = vec![1, 2, 3].into_iter().zip(vec!['x', 'y', 'z']).collect();
+    println!("{:?}", zipped);
+
+    let folded = nums.iter().fold(0, |acc, x| acc + x);
+    println!("{folded}");
+}
+```
+
+| متد | نقش |
+|---|---|
+| `map` | تبدیل هر عنصر |
+| `filter` | نگه داشتن عناصر دارای شرط |
+| `enumerate` | افزودن شماره |
+| `zip` | جفت‌کردن دو تکرارکننده |
+| `take(n)` / `skip(n)` | گرفتن / پرش |
+| `rev` | وارونه |
+| `sum` / `product` | جمع / ضرب |
+| `fold` | تجمیع با مقدار اولیه |
+| `any` / `all` | وجود / همگی |
+| `find` | اولین مطابق |
+| `count` | تعداد |
+| `flat_map` | map و صاف‌کردن |
+| `collect` | ساخت مجموعه |
+
+**عملکرد:** زنجیره‌ی تکرارکننده‌ها اغلب به کدی **هم‌سرعت یا سریع‌تر از حلقه دستی** کامپایل می‌شود، چون LLVM آن را بهینه می‌کند.
+
+### جمع‌آوری در Result
+
+```rust
+fn main() {
+    let texts = vec!["1", "2", "x"];
+    let parsed: Result<Vec<i32>, _> = texts.iter().map(|s| s.parse::<i32>()).collect();
+    println!("{:?}", parsed.is_err());
+}
+```
+
+اگر حتی یکی خطا بدهد کل نتیجه `Err` است.
+
+### ساخت Iterator اختصاصی
+
+```rust
+struct Countdown {
+    current: u32,
+}
+
+impl Iterator for Countdown {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.current == 0 {
+            None
+        } else {
+            let value = self.current;
+            self.current -= 1;
+            Some(value)
+        }
+    }
+}
+
+fn main() {
+    for n in (Countdown { current: 3 }) {
+        println!("{n}");
+    }
+
+    let total: u32 = Countdown { current: 4 }.sum();
+    println!("{total}");
+}
+```
+
+با پیاده‌سازی فقط `next`، تمام آداپترها (`map`, `filter`, `sum`, ...) خودکار برای نوع شما کار می‌کنند.
+
+## ✅ تمرین‌های فصل دهم
+
+1. با تکرارکننده‌ها، مجموع مربعات اعداد فرد ۱ تا ۱۰۰ را حساب کنید.
+2. برداری از رشته‌ها را به برداری از طول‌ها تبدیل کنید.
+3. کلوژری بنویسید که یک پیشوند را بگیرد و رشته‌ها را با آن پیشوند برگرداند.
+4. تابعی بنویسید که از برداری از `i32` فقط مقادیر مثبت را برگرداند و مرتب کند.
+
+---
+
+# فصل یازدهم: اشاره‌گرهای هوشمند
+
+**اشاره‌گر هوشمند (Smart Pointer)** ساختاری است که مثل اشاره‌گر رفتار می‌کند ولی **متادیتا و قابلیت اضافه** دارد و معمولاً **مالک** داده است. `String` و `Vec` هم در واقع اشاره‌گر هوشمند هستند.
+
+## ۱۱.۱ `Box<T>`: قرار دادن داده روی Heap
+
+```rust
+fn main() {
+    let b = Box::new(5);
+    println!("b = {b}");
+}
+```
+
+- `Box::new(5)`: عدد ۵ را روی **Heap** می‌گذارد و یک اشاره‌گر روی Stack نگه می‌دارد.
+- وقتی `b` از Scope خارج شود، هم اشاره‌گر و هم داده Heap آزاد می‌شود.
+
+سه کاربرد اصلی:
+
+1. نوعی که اندازه‌اش در زمان کامپایل معلوم نیست (**نوع بازگشتی**).
+2. انتقال مالکیت داده بزرگ بدون کپی.
+3. **Trait Object**: `Box<dyn Trait>` (فصل نهم).
+
+### نوع بازگشتی (Recursive Type)
+
+```rust
+enum List {
+    Cons(i32, Box<List>),
+    Nil,
+}
+
+use List::{Cons, Nil};
+
+fn main() {
+    let list = Cons(1, Box::new(Cons(2, Box::new(Cons(3, Box::new(Nil))))));
+
+    let mut current = &list;
+    while let Cons(value, next) = current {
+        println!("{value}");
+        current = next;
+    }
+}
+```
+
+بدون `Box`، کامپایلر نمی‌تواند اندازه `List` را حساب کند، چون `List` داخل خودش وجود دارد و بی‌نهایت می‌شود. `Box` اندازه ثابتی دارد (فقط یک اشاره‌گر).
+
+## ۱۱.۲ Trait ‏`Deref`
+
+عملگر `*` برای رسیدن به مقدار پشت اشاره‌گر است:
+
+```rust
+fn main() {
+    let x = 5;
+    let y = Box::new(x);
+
+    assert_eq!(5, x);
+    assert_eq!(5, *y);
+}
+```
+
+**Deref Coercion:** Rust ارجاع به نوعی که `Deref` دارد را خودکار به ارجاع نوع هدف تبدیل می‌کند. به همین دلیل `&String` به `&str` تبدیل می‌شود و `&Box<String>` هم.
+
+## ۱۱.۳ Trait ‏`Drop`
+
+```rust
+struct Guard {
+    name: String,
+}
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        println!("Cleaning up {}", self.name);
+    }
+}
+
+fn main() {
+    let _a = Guard { name: String::from("first") };
+    let _b = Guard { name: String::from("second") };
+    println!("End of main");
+}
+```
+
+خروجی:
+
+```text
+End of main
+Cleaning up second
+Cleaning up first
+```
+
+متغیرها به ترتیب **عکس تعریف** Drop می‌شوند. این الگو به **RAII** معروف است: هر منبعی (فایل، قفل، اتصال شبکه) هنگام خروج از Scope خودکار آزاد می‌شود. برای آزاد کردن زودتر از `drop(x)` استفاده کنید.
+
+## ۱۱.۴ `Rc<T>`: مالکیت چندگانه
+
+گاهی یک مقدار چند مالک دارد (مثل گره‌ای در گراف که چند یال به آن می‌رسد). `Rc` مخفف **Reference Counted** است: تعداد مالکان را می‌شمارد و وقتی صفر شد آزاد می‌کند.
+
+```rust
+use std::rc::Rc;
+
+fn main() {
+    let a = Rc::new(String::from("shared data"));
+    println!("count = {}", Rc::strong_count(&a));
+
+    let b = Rc::clone(&a);
+    println!("count = {}", Rc::strong_count(&a));
+
+    {
+        let c = Rc::clone(&a);
+        println!("count = {} {}", Rc::strong_count(&a), c);
+    }
+
+    println!("count = {} {}", Rc::strong_count(&a), b);
+}
+```
+
+- `Rc::clone(&a)` فقط شمارنده را بالا می‌برد و داده را کپی **نمی‌کند**.
+- `Rc` فقط برای **یک رشته** (Single-threaded) است. برای چند رشته `Arc` را داریم (فصل دوازدهم).
+- `Rc` فقط **خواندنی** است.
+
+## ۱۱.۵ `RefCell<T>`: تغییرپذیری داخلی
+
+قانون قرض‌گیری معمولاً در **زمان کامپایل** بررسی می‌شود. گاهی الگو درست است ولی کامپایلر نمی‌تواند اثبات کند. `RefCell` همان قوانین را در **زمان اجرا** بررسی می‌کند:
+
+```rust
+use std::cell::RefCell;
+
+fn main() {
+    let value = RefCell::new(vec![1, 2, 3]);
+
+    value.borrow_mut().push(4);
+    println!("{:?}", value.borrow());
+}
+```
+
+- `borrow()`: ارجاع غیرتغییرپذیر.
+- `borrow_mut()`: ارجاع تغییرپذیر.
+- اگر قانون نقض شود (مثلاً دو `borrow_mut` هم‌زمان)، برنامه **Panic** می‌کند.
+
+### ترکیب `Rc<RefCell<T>>`
+
+```rust
+use std::cell::RefCell;
+use std::rc::Rc;
+
+fn main() {
+    let shared = Rc::new(RefCell::new(0));
+
+    let a = Rc::clone(&shared);
+    let b = Rc::clone(&shared);
+
+    *a.borrow_mut() += 10;
+    *b.borrow_mut() += 5;
+
+    println!("{}", shared.borrow());
+}
+```
+
+چند مالک، و هر کدام می‌توانند مقدار را عوض کنند. در رشته‌ی واحد بسیار رایج است.
+
+## ۱۱.۶ نشت حافظه با چرخه
+
+`Rc` اگر چرخه ایجاد کنید (`A` به `B` و `B` به `A`) هرگز آزاد نمی‌شود. راه‌حل: `Weak<T>`، ارجاعی که **شمارنده قوی را بالا نمی‌برد**:
+
+```rust
+use std::rc::{Rc, Weak};
+use std::cell::RefCell;
+
+struct Node {
+    value: i32,
+    parent: RefCell<Weak<Node>>,
+    children: RefCell<Vec<Rc<Node>>>,
+}
+
+fn main() {
+    let leaf = Rc::new(Node {
+        value: 3,
+        parent: RefCell::new(Weak::new()),
+        children: RefCell::new(vec![]),
+    });
+
+    let branch = Rc::new(Node {
+        value: 5,
+        parent: RefCell::new(Weak::new()),
+        children: RefCell::new(vec![Rc::clone(&leaf)]),
+    });
+
+    *leaf.parent.borrow_mut() = Rc::downgrade(&branch);
+
+    println!("{:?}", leaf.parent.borrow().upgrade().map(|p| p.value));
+    println!("{}", branch.children.borrow().len());
+}
+```
+
+- `Rc::downgrade` یک `Weak` می‌سازد.
+- `.upgrade()` یک `Option<Rc<T>>` می‌دهد؛ اگر داده آزاد شده باشد `None`.
+
+## ۱۱.۷ خلاصه
+
+| نوع | مالک | رشته | بررسی قرض |
+|---|---|---|---|
+| `Box<T>` | یکی | هر | کامپایل |
+| `Rc<T>` | چندتا | یک رشته | کامپایل (فقط خواندنی) |
+| `Arc<T>` | چندتا | چند رشته | کامپایل (فقط خواندنی) |
+| `RefCell<T>` | یکی | یک رشته | **اجرا** |
+| `Mutex<T>` | یکی | چند رشته | **اجرا** (قفل) |
+
+## ✅ تمرین‌های فصل یازدهم
+
+1. لیست پیوندی ساده با `Box` بسازید و عناصرش را چاپ کنید.
+2. Struct ای بسازید که `Drop` پیاده کند و پیام چاپ کند. ترتیب Drop را مشاهده کنید.
+3. با `Rc<RefCell<Vec<String>>>` لیستی بسازید که دو متغیر هم‌زمان به آن اضافه کنند.
+
+---
+
+# فصل دوازدهم: برنامه‌نویسی هم‌زمان (Concurrency)
+
+در این فصل **«هم‌روندی بی‌ترس»** را در عمل می‌بینید: بسیاری از باگ‌های رشته‌ها در Rust به **خطای کامپایل** تبدیل می‌شوند.
+
+## ۱۲.۱ ساخت رشته (Thread)
+
+```rust
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        for i in 1..5 {
+            println!("spawned thread: {i}");
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    for i in 1..3 {
+        println!("main thread: {i}");
+        thread::sleep(Duration::from_millis(1));
+    }
+
+    handle.join().unwrap();
+}
+```
+
+- `thread::spawn`: یک رشته جدید با کلوژر می‌سازد و `JoinHandle` برمی‌گرداند.
+- `handle.join()`: منتظر می‌ماند تا رشته تمام شود. بدون آن، اگر `main` تمام شود، همه رشته‌ها کشته می‌شوند.
+- ترتیب چاپ‌ها **قطعی نیست**.
+
+### `move` با رشته
+
+```rust
+use std::thread;
+
+fn main() {
+    let data = vec![1, 2, 3];
+
+    let handle = thread::spawn(move || {
+        println!("Vector: {:?}", data);
+    });
+
+    handle.join().unwrap();
+}
+```
+
+بدون `move`، کلوژر ارجاع به `data` می‌گیرد و ممکن است `main` زودتر تمام شود و `data` آزاد شود. Rust این را **در زمان کامپایل** رد می‌کند.
+
+## ۱۲.۲ ارسال پیام: Channel
+
+شعار Go هم همین است: «با اشتراک حافظه ارتباط برقرار نکن؛ با ارتباط حافظه را به اشتراک بگذار».
+
+```rust
+use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    for id in 0..3 {
+        let tx = tx.clone();
+        thread::spawn(move || {
+            tx.send(format!("worker {id} finished")).unwrap();
+        });
+    }
+    drop(tx);
+
+    for message in rx {
+        println!("{message}");
+    }
+}
+```
+
+- `mpsc`: **Multiple Producer, Single Consumer**.
+- `(tx, rx)`: فرستنده (Transmitter) و گیرنده (Receiver).
+- `tx.clone()`: چند فرستنده.
+- `send` **مالکیت** مقدار را به کانال منتقل می‌کند. پس بعد از ارسال دیگر نمی‌توانید از آن استفاده کنید و **Data Race غیرممکن می‌شود**.
+- `drop(tx)`: فرستنده اصلی را می‌بندیم تا وقتی همه تمام شدند حلقه `for message in rx` پایان یابد.
+
+## ۱۲.۳ حافظه مشترک: `Mutex` و `Arc`
+
+```rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Arc::clone(&counter);
+        let handle = thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+            *num += 1;
+        });
+        handles.push(handle);
+    }
+
+    for handle in handles {
+        handle.join().unwrap();
+    }
+
+    println!("Result: {}", *counter.lock().unwrap());
+}
+```
+
+### توضیح
+
+- `Mutex<T>` (**Mutual Exclusion**): فقط یک رشته در هر لحظه داده را می‌گیرد.
+- `lock()`: قفل را می‌گیرد؛ نتیجه `Result<MutexGuard<T>>` است.
+- `MutexGuard` یک اشاره‌گر هوشمند است که با **Drop** خودکار قفل را آزاد می‌کند؛ پس هرگز «قفل را فراموش» نمی‌کنید.
+- `Arc<T>` مخفف **Atomic Reference Counted**، نسخه‌ی امن برای رشته‌های `Rc`.
+- در Rust داده داخل `Mutex` است؛ بدون قفل، به آن **دسترسی ندارید**. در C++ قفل و داده جدا هستند و می‌شود فراموش‌شان کرد.
+
+اگر به‌جای `Arc` از `Rc` استفاده کنید، کامپایلر خطا می‌دهد، چون `Rc` Trait ‏`Send` ندارد.
+
+### `Send` و `Sync`
+
+| Trait | معنی |
+|---|---|
+| `Send` | مالکیت این نوع می‌تواند به **رشته دیگر** منتقل شود |
+| `Sync` | ارجاع به این نوع می‌تواند بین **رشته‌ها** به اشتراک گذاشته شود |
+
+این Traitها **خودکار** مشتق می‌شوند. به همین دلیل کامپایلر انواع ناامن را برای هم‌زمانی رد می‌کند.
+
+### `RwLock`
+
+اگر خواننده زیاد و نویسنده کم دارید:
+
+```rust
+use std::sync::RwLock;
+
+fn main() {
+    let lock = RwLock::new(5);
+
+    {
+        let r1 = lock.read().unwrap();
+        let r2 = lock.read().unwrap();
+        println!("{} {}", *r1, *r2);
+    }
+
+    {
+        let mut w = lock.write().unwrap();
+        *w += 1;
+    }
+
+    println!("{:?}", lock);
+}
+```
+
+### Deadlock
+
+Rust **جلوی Deadlock را نمی‌گیرد**. اگر دو رشته دو قفل را به ترتیب متفاوت بگیرند، ممکن است برای همیشه منتظر هم بمانند. همیشه قفل‌ها را به **ترتیب ثابت** بگیرید.
+
+## ✅ تمرین‌های فصل دوازدهم
+
+1. ۵ رشته بسازید که هرکدام عددی را به کانال بفرستند و `main` مجموع را حساب کند.
+2. شمارنده مشترک با `Arc<Mutex<i32>>` را برای ۱۰۰ رشته بنویسید.
+3. برنامه‌ای بنویسید که با رشته‌ها، مجموع بخش‌های مختلف یک بردار بزرگ را حساب کند و نتیجه را ترکیب کند.
+
+---
+
+# فصل سیزدهم: ماژول‌ها، Crateها و تست‌نویسی
+
+## ۱۳.۱ مفاهیم
+
+| واژه | معنی |
+|---|---|
+| **Package** | چیزی که Cargo می‌سازد؛ شامل `Cargo.toml` |
+| **Crate** | یک واحد کامپایل؛ یا Binary (برنامه) یا Library (کتابخانه) |
+| **Module** | سازمان‌دهی کد داخل Crate و کنترل **حریم خصوصی** |
+| **Path** | مسیر نام برای رسیدن به یک چیز |
+
+## ۱۳.۲ ماژول
+
+```rust
+mod network {
+    pub fn connect() {
+        println!("Connecting...");
+        handshake();
+    }
+
+    fn handshake() {
+        println!("Handshake done");
+    }
+
+    pub mod server {
+        pub fn start() {
+            println!("Server started");
+        }
+    }
+}
+
+fn main() {
+    network::connect();
+    network::server::start();
+}
+```
+
+- `mod network { ... }`: تعریف ماژول.
+- **همه‌چیز به‌صورت پیش‌فرض خصوصی (Private) است.**
+- `pub` چیز را برای بیرون ماژول قابل دسترس می‌کند.
+- `network::connect()`: مسیر مطلق از ریشه Crate.
+
+### `use`: میان‌بر مسیر
+
+```rust
+mod shapes {
+    pub mod circle {
+        pub fn area(r: f64) -> f64 {
+            3.14159 * r * r
+        }
+    }
+}
+
+use shapes::circle;
+use shapes::circle::area as circle_area;
+
+fn main() {
+    println!("{}", circle::area(2.0));
+    println!("{}", circle_area(3.0));
+}
+```
+
+- `as` برای تغییر نام.
+- `use std::collections::{HashMap, HashSet};` برای چند مورد.
+- `use std::io::*;` همه چیز (توصیه نمی‌شود).
+
+### کلیدواژه‌های مسیر
+
+- `crate::` از ریشه Crate.
+- `self::` از ماژول فعلی.
+- `super::` از ماژول والد.
+
+### Struct و `pub`
+
+```rust
+mod bank {
+    pub struct Account {
+        pub owner: String,
+        balance: i64,
+    }
+
+    impl Account {
+        pub fn new(owner: &str) -> Self {
+            Account { owner: owner.to_string(), balance: 0 }
+        }
+
+        pub fn deposit(&mut self, amount: i64) {
+            self.balance += amount;
+        }
+
+        pub fn balance(&self) -> i64 {
+            self.balance
+        }
+    }
+}
+
+fn main() {
+    let mut acc = bank::Account::new("Amir");
+    acc.deposit(100);
+    println!("{} {}", acc.owner, acc.balance());
+}
+```
+
+فیلد `balance` خصوصی است و فقط از طریق متدها قابل تغییر است. این **کپسوله‌سازی (Encapsulation)** است. نوشتن `acc.balance` از `main` خطای کامپایل می‌دهد.
+
+## ۱۳.۳ ماژول‌ها در فایل‌های جدا
+
+ساختار:
+
+```text
+src/
+├── main.rs
+├── config.rs
+└── network/
+    ├── mod.rs
+    └── client.rs
+```
+
+در `main.rs`:
+
+```rust
+mod config;
+mod network;
+
+fn main() {
+    config::load();
+    network::client::connect();
+}
+```
+
+در `config.rs`:
+
+```rust
+pub fn load() {
+    println!("Config loaded");
+}
+```
+
+در `network/mod.rs`:
+
+```rust
+pub mod client;
+```
+
+در `network/client.rs`:
+
+```rust
+pub fn connect() {
+    println!("Client connected");
+}
+```
+
+دستور `mod config;` یعنی «محتوای ماژول را از فایل `config.rs` بخوان».
+
+## ۱۳.۴ استفاده از Crate خارجی
+
+سایت **crates.io** مخزن بسته‌هاست.
+
+```bash
+cargo add rand
+```
+
+در `Cargo.toml` اضافه می‌شود:
+
+```toml
+[dependencies]
+rand = "0.8"
+```
+
+و استفاده:
+
+```rust
+use rand::Rng;
+
+fn main() {
+    let mut rng = rand::thread_rng();
+    let n: u32 = rng.gen_range(1..=100);
+    println!("Random: {n}");
+}
+```
+
+نکته: API این کتابخانه بین نسخه‌ها تغییر می‌کند؛ همیشه مستندات نسخه نصب‌شده را در `docs.rs` ببینید.
+
+برای اینکه ببینید یک Crate چه چیزهایی دارد: `cargo doc --open`.
+
+## ۱۳.۵ تست‌نویسی
+
+Rust ابزار تست را **داخل زبان** دارد.
+
+```rust
+pub fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+pub fn divide(a: i32, b: i32) -> Result<i32, String> {
+    if b == 0 {
+        Err(String::from("division by zero"))
+    } else {
+        Ok(a / b)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_adds() {
+        assert_eq!(add(2, 3), 5);
+    }
+
+    #[test]
+    fn it_divides() {
+        assert_eq!(divide(10, 2), Ok(5));
+    }
+
+    #[test]
+    fn it_rejects_zero() {
+        assert!(divide(1, 0).is_err());
+    }
+
+    #[test]
+    #[should_panic(expected = "boom")]
+    fn it_panics() {
+        panic!("boom");
+    }
+}
+```
+
+اجرا:
+
+```bash
+cargo test
+cargo test it_adds
+cargo test -- --nocapture
+```
+
+- `#[cfg(test)]`: این ماژول فقط هنگام `cargo test` کامپایل می‌شود.
+- `#[test]`: تابع یک تست است.
+- `use super::*;`: همه چیزهای ماژول والد را وارد می‌کند.
+- ماکروهای `assert!`, `assert_eq!`, `assert_ne!`.
+- تست با **Panic** شکست می‌خورد.
+
+### انواع تست
+
+| نوع | محل | هدف |
+|---|---|---|
+| **واحد (Unit)** | داخل خود فایل با `#[cfg(test)]` | تست قطعات کوچک و حتی توابع خصوصی |
+| **یکپارچگی (Integration)** | پوشه `tests/` | تست رابط عمومی کتابخانه |
+| **مستندات (Doc Test)** | داخل `///` | مثال‌های مستندات تست هم می‌شوند |
+
+```rust
+/// Adds two numbers.
+///
+/// ```
+/// let result = my_crate::add(2, 2);
+/// assert_eq!(result, 4);
+/// ```
+pub fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+```
+
+## ✅ تمرین‌های فصل سیزدهم
+
+1. پروژه‌ای بسازید که کد آن در سه فایل `main.rs`, `math.rs`, `text.rs` تقسیم شده باشد.
+2. برای تابع بازگرداننده بزرگ‌ترین کلمه رشته، حداقل سه تست بنویسید.
+3. Crate با نام `rand` را اضافه کنید و بازی «حدس عدد» بنویسید.
+
+---
+
+# فصل چهاردهم: ماکروها، Unsafe و مقدمه‌ای بر Async
+
+## ۱۴.۱ ماکروها (Macros)
+
+ماکرو کدی است که **کد دیگر می‌نویسد** (Metaprogramming). هر چیزی که با `!` تمام می‌شود ماکرو است: `println!`, `vec!`, `format!`.
+
+### ماکروی اعلانی (`macro_rules!`)
+
+```rust
+macro_rules! square {
+    ($x:expr) => {
+        $x * $x
+    };
+}
+
+macro_rules! my_vec {
+    ( $( $item:expr ),* ) => {
+        {
+            let mut v = Vec::new();
+            $( v.push($item); )*
+            v
+        }
+    };
+}
+
+fn main() {
+    println!("{}", square!(7));
+    let v = my_vec![1, 2, 3];
+    println!("{:?}", v);
+}
+```
+
+- `$x:expr`: متغیر ماکرو که یک **عبارت** را می‌گیرد.
+- `$( ... ),*`: تکرار صفر یا چند بار با ویرگول جداکننده.
+
+### تفاوت ماکرو با تابع
+
+- تعداد آرگومان متغیر.
+- می‌تواند **کد** تولید کند، قبل از کامپایل.
+- پیچیده‌تر و خطاهایش سخت‌خوان‌تر است. فقط وقتی تابع کافی نیست.
+
+### ماکروهای رویه‌ای (Procedural)
+
+سه نوع: `#[derive(...)]`، ماکروهای شبیه-Attribute و شبیه-Function. نمونه آشنا: `#[derive(Debug)]`. نوشتن آن‌ها نیاز به Crate جدا با `proc-macro = true` دارد و کتابخانه‌های `syn` و `quote` استفاده می‌شوند.
+
+## ۱۴.۲ Unsafe Rust
+
+`unsafe` به شما اجازه پنج کار می‌دهد که کامپایلر نمی‌تواند ایمنی‌شان را تضمین کند:
+
+1. Dereference یک اشاره‌گر خام (`*const T`, `*mut T`).
+2. صدا زدن تابع `unsafe`.
+3. دسترسی یا تغییر **متغیر ایستای تغییرپذیر** (`static mut`).
+4. پیاده‌سازی یک Trait از نوع `unsafe`.
+5. دسترسی به فیلدهای `union`.
+
+```rust
+fn main() {
+    let mut num = 5;
+
+    let r1 = &num as *const i32;
+    let r2 = &mut num as *mut i32;
+
+    unsafe {
+        println!("r1 = {}", *r1);
+        *r2 = 10;
+        println!("r2 = {}", *r2);
+    }
+}
+```
+
+**نکته:** `unsafe` **بررسی‌های Borrow Checker را خاموش نمی‌کند**؛ فقط به شما اجازه کارهای بالا را می‌دهد و **مسئولیت** درستی با شماست.
+
+### بهترین رویه
+
+- `unsafe` را در **کوچک‌ترین بلوک ممکن** نگه دارید.
+- پشت یک **رابط ایمن** پنهانش کنید.
+- بالای هر بلوک توضیح بنویسید چرا ایمن است.
+
+### FFI: صدا زدن C
+
+```rust
+unsafe extern "C" {
+    fn abs(input: i32) -> i32;
+}
+
+fn main() {
+    let value = unsafe { abs(-3) };
+    println!("{value}");
+}
+```
+
+اگر از نسخه‌های قدیمی‌تر Rust (پیش از نسخه ۲۰۲۴) استفاده می‌کنید، نوشتن `extern "C" { ... }` بدون `unsafe` قبل از آن رایج بود.
+
+## ۱۴.۳ مقدمه‌ای بر Async/Await
+
+برای کارهایی که زمان زیادی **منتظر** می‌مانند (شبکه، فایل، دیتابیس)، ساخت یک رشته سیستم‌عامل برای هر کار هزینه‌بر است. **Async** این کارها را روی تعداد کمی رشته مدیریت می‌کند.
+
+```rust
+async fn fetch_data() -> String {
+    String::from("data")
+}
+```
+
+- `async fn` یک **Future** برمی‌گرداند، یعنی «محاسبه‌ای که هنوز انجام نشده».
+- `.await` منتظر تمام‌شدن Future می‌ماند، **بدون مسدود کردن رشته**.
+- Future در Rust **تنبل** است: تا `.await` یا اجرا نشود کاری نمی‌کند.
+- **کتابخانه استاندارد Runtime ندارد.** باید یک Runtime مثل **Tokio** اضافه کنید.
+
+```bash
+cargo add tokio --features full
+```
+
+```rust
+use std::time::Duration;
+use tokio::time::sleep;
+
+async fn task(name: &str, secs: u64) -> String {
+    sleep(Duration::from_secs(secs)).await;
+    format!("{name} finished")
+}
+
+#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(task("first", 2), task("second", 1));
+    println!("{a}");
+    println!("{b}");
+}
+```
+
+- `#[tokio::main]`: ماکرویی که `main` را به Runtime Tokio وصل می‌کند.
+- `tokio::join!`: چند Future را **هم‌زمان** اجرا می‌کند. کل زمان حدود ۲ ثانیه است، نه ۳.
+- `tokio::spawn` برای ساخت Task مستقل.
+
+### چه زمانی Async، چه زمانی Thread؟
+
+| وضعیت | انتخاب |
+|---|---|
+| کار **I/O-bound** با اتصال‌های بسیار (وب‌سرور، ربات) | Async |
+| کار **CPU-bound** (محاسبات سنگین) | Thread (مثلاً با `rayon`) |
+| برنامه ساده و کوچک | Thread یا حتی بدون هم‌زمانی |
+
+مثال مرتبط: ربات‌های Discord در Rust (مثل Serenity) از Tokio استفاده می‌کنند، چون هزاران رویداد شبکه‌ای را هم‌زمان باید مدیریت کنند.
+
+## ✅ تمرین‌های فصل چهاردهم
+
+1. ماکروی `max!` بنویسید که دو عدد بگیرد و بزرگ‌تر را برگرداند.
+2. با Tokio، سه Task بسازید که با تأخیر متفاوت چیزی چاپ کنند.
+3. توضیح دهید چرا `unsafe` به معنی «کد خطرناک» نیست.
+
+---
+
+# فصل پانزدهم: پروژه نهایی: ابزار خط فرمان `todo`
+
+تمام چیزهایی که یاد گرفتیم را در یک برنامه واقعی استفاده می‌کنیم: یک مدیر کارهای روزانه (To-do) برای ترمینال که داده را در یک فایل ذخیره می‌کند.
+
+## ۱۵.۱ هدف
+
+```bash
+todo add "Learn ownership"
+todo list
+todo done 1
+todo remove 1
+```
+
+## ۱۵.۲ ساخت پروژه
+
+```bash
+cargo new todo_cli
+cd todo_cli
+```
+
+## ۱۵.۳ طراحی
+
+- `Task`: Struct با `id`, `title`, `done`.
+- `Command`: Enum برای دستورات.
+- ذخیره‌سازی: فایل متنی ساده `todo.txt` (هر خط: `id|done|title`).
+- خطاها: `Result` و `?`.
+
+## ۱۵.۴ کد کامل `src/main.rs`
+
+```rust
+use std::env;
+use std::fmt;
+use std::fs;
+use std::io;
+use std::path::Path;
+
+const FILE_NAME: &str = "todo.txt";
+
+#[derive(Debug, Clone)]
+struct Task {
+    id: u32,
+    title: String,
+    done: bool,
+}
+
+#[derive(Debug)]
+enum Command {
+    Add(String),
+    List,
+    Done(u32),
+    Remove(u32),
+}
+
+#[derive(Debug)]
+enum AppError {
+    Io(io::Error),
+    BadCommand(String),
+    NotFound(u32),
+    CorruptFile(String),
+}
+
+impl fmt::Display for AppError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            AppError::Io(e) => write!(f, "file error: {e}"),
+            AppError::BadCommand(msg) => write!(f, "bad command: {msg}"),
+            AppError::NotFound(id) => write!(f, "task {id} not found"),
+            AppError::CorruptFile(line) => write!(f, "corrupt line in file: {line}"),
+        }
+    }
+}
+
+impl From<io::Error> for AppError {
+    fn from(error: io::Error) -> Self {
+        AppError::Io(error)
+    }
+}
+
+fn parse_command(args: &[String]) -> Result<Command, AppError> {
+    let name = args
+        .first()
+        .ok_or_else(|| AppError::BadCommand("missing command".to_string()))?;
+
+    match name.as_str() {
+        "add" => {
+            let title = args.get(1..).unwrap_or(&[]).join(" ");
+            if title.is_empty() {
+                Err(AppError::BadCommand("add needs a title".to_string()))
+            } else {
+                Ok(Command::Add(title))
+            }
+        }
+        "list" => Ok(Command::List),
+        "done" | "remove" => {
+            let raw = args
+                .get(1)
+                .ok_or_else(|| AppError::BadCommand(format!("{name} needs an id")))?;
+            let id: u32 = raw
+                .parse()
+                .map_err(|_| AppError::BadCommand(format!("invalid id: {raw}")))?;
+            if name == "done" {
+                Ok(Command::Done(id))
+            } else {
+                Ok(Command::Remove(id))
+            }
+        }
+        other => Err(AppError::BadCommand(format!("unknown command: {other}"))),
+    }
+}
+
+fn load_tasks() -> Result<Vec<Task>, AppError> {
+    if !Path::new(FILE_NAME).exists() {
+        return Ok(Vec::new());
+    }
+
+    let content = fs::read_to_string(FILE_NAME)?;
+    let mut tasks = Vec::new();
+
+    for line in content.lines() {
+        if line.trim().is_empty() {
+            continue;
+        }
+
+        let parts: Vec<&str> = line.splitn(3, '|').collect();
+        if parts.len() != 3 {
+            return Err(AppError::CorruptFile(line.to_string()));
+        }
+
+        let id = parts[0]
+            .parse()
+            .map_err(|_| AppError::CorruptFile(line.to_string()))?;
+        let done = parts[1] == "1";
+
+        tasks.push(Task {
+            id,
+            title: parts[2].to_string(),
+            done,
+        });
+    }
+
+    Ok(tasks)
+}
+
+fn save_tasks(tasks: &[Task]) -> Result<(), AppError> {
+    let lines: Vec<String> = tasks
+        .iter()
+        .map(|t| format!("{}|{}|{}", t.id, if t.done { 1 } else { 0 }, t.title))
+        .collect();
+
+    fs::write(FILE_NAME, lines.join("\n"))?;
+    Ok(())
+}
+
+fn next_id(tasks: &[Task]) -> u32 {
+    tasks.iter().map(|t| t.id).max().unwrap_or(0) + 1
+}
+
+fn run(command: Command) -> Result<(), AppError> {
+    let mut tasks = load_tasks()?;
+
+    match command {
+        Command::Add(title) => {
+            let id = next_id(&tasks);
+            tasks.push(Task { id, title, done: false });
+            save_tasks(&tasks)?;
+            println!("Added task {id}");
+        }
+        Command::List => {
+            if tasks.is_empty() {
+                println!("No tasks yet");
+            }
+            for task in &tasks {
+                let mark = if task.done { "x" } else { " " };
+                println!("[{mark}] {}: {}", task.id, task.title);
+            }
+        }
+        Command::Done(id) => {
+            let task = tasks
+                .iter_mut()
+                .find(|t| t.id == id)
+                .ok_or(AppError::NotFound(id))?;
+            task.done = true;
+            save_tasks(&tasks)?;
+            println!("Task {id} completed");
+        }
+        Command::Remove(id) => {
+            let before = tasks.len();
+            tasks.retain(|t| t.id != id);
+            if tasks.len() == before {
+                return Err(AppError::NotFound(id));
+            }
+            save_tasks(&tasks)?;
+            println!("Task {id} removed");
+        }
+    }
+
+    Ok(())
+}
+
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+
+    let result = parse_command(&args).and_then(run);
+
+    if let Err(error) = result {
+        eprintln!("Error: {error}");
+        eprintln!("Usage: todo <add TITLE | list | done ID | remove ID>");
+        std::process::exit(1);
+    }
+}
+```
+
+## ۱۵.۵ تحلیل مفاهیم استفاده‌شده
+
+| بخش کد | مفهوم کتاب |
+|---|---|
+| `struct Task` | فصل ۵: Struct |
+| `enum Command`, `match` | فصل ۶: Enum و Pattern Matching |
+| `Vec<Task>`, `splitn`, `join` | فصل ۷: مجموعه‌ها و رشته |
+| `Result`, `?`, `AppError`, `From` | فصل ۸: مدیریت خطا |
+| `&[Task]`, `&mut`, `iter_mut` | فصل ۴: قرض‌گیری و Slice |
+| `map`, `max`, `find`, `collect` | فصل ۱۰: تکرارکننده‌ها |
+| `impl fmt::Display` | فصل ۹: Trait |
+| `.and_then(run)` | کلوژر و تابع به‌عنوان مقدار |
+| `const FILE_NAME` | فصل ۲: ثابت‌ها |
+
+### نکات مهم کد
+
+- `args.first().ok_or_else(...)`: `Option` را به `Result` تبدیل می‌کند.
+- `impl From<io::Error> for AppError`: باعث می‌شود `?` روی عملیات فایل، خطا را **خودکار** به `AppError` تبدیل کند.
+- `tasks.iter_mut().find(...)`: ارجاع تغییرپذیر به تسک پیدا‌شده می‌دهد.
+- `tasks.retain(|t| t.id != id)`: فقط عناصری که شرط را دارند نگه می‌دارد.
+- `eprintln!`: به **stderr** چاپ می‌کند، نه خروجی عادی.
+- `std::process::exit(1)`: کد خروج غیرصفر یعنی خطا.
+
+## ۱۵.۶ اجرا
+
+```bash
+cargo run -- add "Learn ownership"
+cargo run -- add "Finish the Rust book"
+cargo run -- list
+cargo run -- done 1
+cargo run -- remove 2
+```
+
+بعد از `--` همه آرگومان‌ها به برنامه شما می‌رسند، نه به Cargo.
+
+برای نسخه نهایی:
+
+```bash
+cargo build --release
+./target/release/todo_cli list
+```
+
+حالت `--release` بهینه‌سازی کامل انجام می‌دهد و فایل اجرایی چندین برابر سریع‌تر از حالت Debug است.
+
+## ۱۵.۷ ایده‌های توسعه
+
+1. ذخیره‌سازی در **JSON** با Crateهای `serde` و `serde_json`.
+2. استفاده از `clap` برای پردازش حرفه‌ای آرگومان‌ها.
+3. افزودن **اولویت** و **تاریخ سررسید** برای هر تسک.
+4. نوشتن **تست واحد** برای `parse_command` و `next_id`.
+5. جایگزینی `AppError` دستی با `thiserror`.
+6. ساخت یک **ربات دیسکورد** که همین کارها را با دستور اسلش مدیریت کند.
+
+---
+
+# 🧭 مسیر بعد از این کتاب
+
+حالا بنیان Rust را دارید. مسیر پیشنهادی برای ادامه:
+
+1. **کتاب رسمی:** *The Rust Programming Language* («The Book») و *Rust by Example* را مرور کنید.
+2. **تمرین:** `rustlings` تمرین‌های کوچک تعاملی دارد و `Exercism` مسیر Rust دارد.
+3. **پروژه واقعی:** یک ابزار CLI، یک وب‌سرور با `axum`، یا یک ربات.
+4. **دانش پیشرفته:** *Rust for Rustaceans*, *Programming Rust* و *The Rustonomicon* (برای Unsafe).
+5. **مشارکت:** روی پروژه‌های متن‌باز کوچک Issueهای «good first issue» را بردارید.
+
+### حوزه‌های تخصصی
+
+| حوزه | ابزار و Crateها |
+|---|---|
+| وب بک‌اند | `axum`, `actix-web`, `sqlx` |
+| دسکتاپ | `tauri`, `egui`, `iced` |
+| بازی | `bevy`, `macroquad` |
+| سیستم‌های نهفته | `embedded-hal`, `embassy` |
+| وب‌اسمبلی | `wasm-bindgen`, `yew`, `leptos` |
+| امنیت و شبکه | `tokio`, `pnet`, `rustls` |
+| ربات | `serenity`, `poise` |
+
+---
+
+# 📝 واژه‌نامه مختصر
+
+| انگلیسی | فارسی | توضیح یک‌خطی |
+|---|---|---|
+| Ownership | مالکیت | هر مقدار یک مالک دارد |
+| Borrowing | قرض‌گیری | استفاده موقت بدون مالکیت |
+| Lifetime | طول عمر | مدت اعتبار یک ارجاع |
+| Move | انتقال | تغییر مالک یک مقدار |
+| Trait | ترِیت / ویژگی | مجموعه‌ای از رفتارها |
+| Generic | جنریک | کد مستقل از نوع |
+| Closure | کلوژر | تابع بی‌نام با دسترسی به محیط |
+| Iterator | تکرارکننده | تولیدکننده دنباله مقدار |
+| Macro | ماکرو | کدی که کد می‌نویسد |
+| Crate | کرِیت | واحد کامپایل / بسته |
+| Panic | پنیک | توقف اضطراری برنامه |
+| Slice | اسلایس | ارجاع به بخشی از داده |
+| Heap / Stack | هیپ / پشته | دو ناحیه حافظه |
+| Data Race | رقابت داده | دسترسی هم‌زمان ناایمن |
+| Future | فیوچر | محاسبه‌ای که بعداً تمام می‌شود |
+
+---
+
 # 📚 منابع و مآخذ
 
 ### 🌐 منابع رسمی و پایه
 - **وب‌سایت رسمی زبان Rust**: مرجع اصلی مستندات، آموزش‌ها و اخبار نسخه‌ها (بخش‌های Learn و Documentation).
 - **مخزن اصلی Rust در GitHub**: محل نگهداری کد منبع کامپایلر، کتابخانه استاندارد و مستندات پروژه.
+- **The Rust Programming Language (The Book)** و **Rust by Example**: منابع رسمی آموزش.
+- **docs.rs**: مستندات همه Crateهای منتشرشده روی crates.io.
 
 ### 📊 بازار کار و آمار
 - **گزارش State of Rust (2025/2026)**: نظرسنجی سالانه و معتبرترین منبع آمار پذیرش Rust در صنعت (از جمله آمار ۴۸.۸ درصدی استفاده در محیط‌های تولیدی).
